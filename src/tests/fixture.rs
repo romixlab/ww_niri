@@ -95,6 +95,12 @@ impl Fixture {
         state.backend.headless().add_output(niri, n, size);
     }
 
+    pub fn remove_output(&mut self, n: u8) {
+        let state = self.niri_state();
+        let niri = &mut state.niri;
+        state.backend.headless().remove_output(niri, n);
+    }
+
     pub fn add_client(&mut self) -> ClientId {
         let (sock1, sock2) = UnixStream::pair().unwrap();
         self.niri().insert_client(NewClient {

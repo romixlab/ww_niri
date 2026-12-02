@@ -77,6 +77,14 @@ pub trait WwHost: 'static {
     fn text_keys(&mut self, keysyms: Vec<u32>) -> Result<TextKeys, usize>;
 }
 
+/// The outputs as the events stream last told of them.
+#[derive(Default)]
+pub struct OutputsSeen {
+    /// niri's active output then.
+    focused: Option<smithay::output::Output>,
+    listed: Vec<OutputOwned>,
+}
+
 /// Runs a closure on the loop with the host.
 pub type Run = Rc<dyn Fn(Box<dyn FnOnce(&mut dyn WwHost)>)>;
 
@@ -123,7 +131,7 @@ mod niri_state {
     use smithay::desktop::Window;
     use smithay::output::Output;
     use ww_niri_api::{
-        InputErrorOwned, ItemId, ItemInfoOwned, ItemOwned, OutputOwned, OverlayError,
+        EventOwned, InputErrorOwned, ItemId, ItemInfoOwned, ItemOwned, OutputOwned, OverlayError,
         PointerPosition, ShowOnlyOwned, Transition, WindowId, WindowOwned, WorkspaceId,
     };
 
@@ -161,6 +169,26 @@ mod niri_state {
         fn ww_find(&self, id: u64) -> Option<Window> {
             self.niri.find_window_by_id(MappedId::specific(id))
         }
+
+        /// Sends `OutputsChanged` when the outputs as `outputs.list` gives them changed: one
+        /// came, went, changed mode, scale or position, or took the focus. Once per loop
+        /// iteration, after niri refreshed its IPC outputs; `listed_changed`: niri marked them
+        /// changed in this iteration.
+        pub fn ww_refresh_outputs(&mut self, listed_changed: bool) {
+            let focused = self.niri.layout.active_output().cloned();
+            let seen = &self.niri.ww.outputs_seen;
+            if !listed_changed && seen.focused == focused {
+                return;
+            }
+            let listed = self.outputs();
+            let seen = &mut self.niri.ww.outputs_seen;
+            seen.focused = focused;
+            if seen.listed == listed {
+                return;
+            }
+            seen.listed = listed;
+            self.niri.ww.services().hub.emit(EventOwned::OutputsChanged);
+        }
     }
 
     impl WwHost for State {
@@ -186,11 +214,12 @@ mod niri_state {
             found
         }
 
+        /// By name: niri keeps them in a map whose order changes as it rebuilds it.
         fn outputs(&mut self) -> Vec<OutputOwned> {
             let focused = self.niri.layout.active_output().map(|o| o.name());
             let outputs = self.backend.ipc_outputs();
             let outputs = outputs.lock().unwrap();
-            outputs
+            let mut listed: Vec<OutputOwned> = outputs
                 .values()
                 .map(|o| {
                     let mode = o.current_mode.and_then(|i| o.modes.get(i));
@@ -206,7 +235,9 @@ mod niri_state {
                         focused: focused.as_deref() == Some(o.name.as_str()),
                     }
                 })
-                .collect()
+                .collect();
+            listed.sort_by(|a, b| a.name.cmp(&b.name));
+            listed
         }
 
         fn focus(&mut self, id: u64) -> bool {

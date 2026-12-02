@@ -908,7 +908,11 @@ impl State {
         self.ipc_refresh_casts();
 
         self.niri.refresh_window_rules();
+        #[cfg(feature = "ww")]
+        let outputs_changed = self.niri.ipc_outputs_changed;
         self.refresh_ipc_outputs();
+        #[cfg(feature = "ww")]
+        self.ww_refresh_outputs(outputs_changed);
         self.ipc_refresh_layout();
         self.ipc_refresh_keyboard_layout_index();
         self.ipc_refresh_touchpad();
@@ -3316,6 +3320,8 @@ impl Niri {
         };
         let rv = self.output_state.insert(output.clone(), state);
         assert!(rv.is_none(), "output was already tracked");
+        // The output list changed even when no output moved.
+        self.ipc_outputs_changed = true;
 
         // Must be last since it will call queue_redraw(output) which needs things to be filled-in.
         self.reposition_outputs(Some(&output));
@@ -3343,6 +3349,8 @@ impl Niri {
         self.layout.remove_output(output);
         self.global_space.unmap_output(output);
         self.reposition_outputs(None);
+        // The output list changed even when no output moved.
+        self.ipc_outputs_changed = true;
         self.gamma_control_manager_state.output_removed(output);
 
         let state = self.output_state.remove(output).unwrap();

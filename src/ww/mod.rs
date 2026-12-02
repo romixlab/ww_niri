@@ -66,6 +66,8 @@ pub struct WwServer {
     pub pointer_sent: Option<input::Sent>,
     /// The pointer and what is under it as observers last heard.
     pub pointer_seen: Option<input::Seen>,
+    /// The outputs as the events stream last told of them.
+    pub outputs_seen: host::OutputsSeen,
     /// Layouts to switch to, one per layout marker injected and not yet read.
     pub layout_switches: std::collections::VecDeque<u32>,
     /// The overlay's items, and who owns each.
@@ -177,6 +179,7 @@ impl WwServer {
             pointer_sent: None,
             layout_switches: std::collections::VecDeque::new(),
             pointer_seen: None,
+            outputs_seen: host::OutputsSeen::default(),
             overlay: overlay::Overlay::default(),
             overlay_timer: None,
             overlay_render: Default::default(),

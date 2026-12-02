@@ -48,6 +48,54 @@ fn host_windows_focus_fullscreen() {
 }
 
 #[test]
+fn outputs_changed_when_an_output_comes_goes_or_takes_focus() {
+    use ww_niri_api::EventOwned;
+
+    let mut f = Fixture::new();
+    let events = f.niri().ww.services().hub.subscribe(1);
+    // One iteration of niri's loop.
+    let changes = |f: &mut Fixture| {
+        f.niri_state().refresh_and_flush_clients();
+        std::iter::from_fn(|| events.try_recv().ok()).collect::<Vec<_>>()
+    };
+    let listed = |f: &mut Fixture| {
+        let outputs = f.niri_state().outputs();
+        let names = outputs.iter().map(|o| o.name.as_str());
+        let focused = outputs.iter().filter(|o| o.focused).map(|o| &o.name);
+        (
+            names.collect::<Vec<_>>().join(" "),
+            focused.cloned().collect::<Vec<_>>(),
+        )
+    };
+
+    // The screen came on while nothing listened for outputs: a client hears it.
+    f.add_output(1, (1920, 1080));
+    assert_eq!(changes(&mut f), [EventOwned::OutputsChanged]);
+    assert_eq!(
+        listed(&mut f),
+        ("headless-1".to_owned(), vec!["headless-1".to_owned()])
+    );
+    assert_eq!(changes(&mut f), [], "nothing changed");
+
+    f.add_output(2, (1280, 720));
+    assert_eq!(changes(&mut f), [EventOwned::OutputsChanged]);
+    f.niri_focus_output(2);
+    assert_eq!(
+        changes(&mut f),
+        [EventOwned::OutputsChanged],
+        "the focus moved"
+    );
+    assert_eq!(listed(&mut f).1, ["headless-2"]);
+
+    f.remove_output(1);
+    assert_eq!(changes(&mut f), [EventOwned::OutputsChanged]);
+    f.remove_output(2);
+    assert_eq!(changes(&mut f), [EventOwned::OutputsChanged]);
+    assert_eq!(listed(&mut f), (String::new(), Vec::new()));
+    assert_eq!(changes(&mut f), []);
+}
+
+#[test]
 fn host_show_uses_transition() {
     use std::time::Duration;
 

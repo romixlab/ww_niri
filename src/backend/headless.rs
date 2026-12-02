@@ -117,6 +117,22 @@ impl Headless {
         niri.add_output(output, None, false);
     }
 
+    /// Unplugs the output `add_output` made as number `n`.
+    pub fn remove_output(&mut self, niri: &mut Niri, n: u8) {
+        let connector = format!("headless-{n}");
+        self.ipc_outputs
+            .lock()
+            .unwrap()
+            .retain(|_, o| o.name != connector);
+        let output = niri
+            .global_space
+            .outputs()
+            .find(|o| o.name() == connector)
+            .cloned()
+            .expect("the output was added");
+        niri.remove_output(&output);
+    }
+
     pub fn seat_name(&self) -> String {
         "headless".to_owned()
     }
