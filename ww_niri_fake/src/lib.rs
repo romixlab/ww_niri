@@ -135,7 +135,7 @@ pub(crate) struct Shared {
     /// Links that came up on the main path.
     links_up: AtomicU32,
     /// The rebinds each path's listener follows, main and motion; `None` while unregistered.
-    bound: Mutex<[Option<u32>; 2]>,
+    bound: Mutex<[Option<Bound>; 2]>,
     /// Signals a change of `bound`.
     bound_changed: Condvar,
     info: InfoOwned,
@@ -148,6 +148,13 @@ pub(crate) struct Shared {
 /// A poisoned lock panics: the fake is broken past use.
 fn lock<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
     mutex.lock().expect("the fake's locks are not poisoned")
+}
+
+/// What a registered listener was made for: a path's rebinds, and the server's restarts.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) struct Bound {
+    pub(crate) binds: u32,
+    pub(crate) restarts: u32,
 }
 
 impl Shared {
@@ -179,16 +186,19 @@ impl Shared {
     }
 
     /// Path `index` (0 main, 1 motion) is now registered after `binds` rebinds, or not at all.
-    pub(crate) fn set_bound(&self, index: usize, binds: Option<u32>) {
-        lock(&self.bound)[index] = binds;
+    pub(crate) fn set_bound(&self, index: usize, bound: Option<Bound>) {
+        lock(&self.bound)[index] = bound;
         self.bound_changed.notify_all();
     }
 
-    /// Waits until both listeners follow the control: registered at the path of its rebinds
-    /// while reachable, unregistered while not.
+    /// Waits until both listeners follow the control: registered at the path of its rebinds, by
+    /// the server of its restarts, while reachable, unregistered while not.
     pub(crate) fn wait_listening(&self) {
         let control = self.control();
-        let wanted = [control.reachable.then_some(control.binds); 2];
+        let wanted = [(control.reachable).then_some(Bound {
+            binds: control.binds,
+            restarts: control.restarts,
+        }); 2];
         let bound = lock(&self.bound);
         let listening = self.bound_changed.wait_while(bound, |b| *b != wanted);
         drop(listening.expect("the fake's locks are not poisoned"));
@@ -228,7 +238,7 @@ pub struct FakeTv {
 }
 
 impl FakeTv {
-    /// Starts the device thread and registers the path.
+    /// Starts the device thread; returns once it listens at its paths.
     ///
     /// # Panics
     ///
@@ -284,6 +294,7 @@ impl FakeTv {
                 })
                 .expect("the device thread can be spawned")
         };
+        shared.wait_listening();
         Self {
             shared,
             base: (path.clone(), motion_path.clone()),
@@ -340,8 +351,8 @@ impl FakeTv {
 
     /// Restarts the TV's servers, as ww_niri does after an update that moved its API: the open
     /// connections end, and the links that come next see `hash` as the API's hash (`None`: the
-    /// generated `api_hash()`). The model and the paths stay. Returns once the restart is
-    /// ordered; a client that keeps trying finds the TV again by itself.
+    /// generated `api_hash()`). The model and the paths stay. Returns once the
+    /// restarted servers listen.
     pub fn restart_reporting_hash(
         &self,
         hash: Option<wire_weaver::ww_version::ApiHashPair<'static>>,
@@ -351,6 +362,7 @@ impl FakeTv {
             c.restarts = c.restarts.wrapping_add(1);
             c.drops = c.drops.wrapping_add(1);
         });
+        self.shared.wait_listening();
     }
 
     /// Stops listening at [FakeTv::path] and [FakeTv::motion_path] and listens at new ones, as
@@ -518,6 +530,27 @@ impl Drop for FakeTv {
         if let Some(thread) = self.thread.take() {
             // A panic of the device thread was reported when it happened.
             drop(thread.join());
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Both paths of the first bind, registered by the server of `restarts`.
+    fn listens(tv: &FakeTv, restarts: u32) -> bool {
+        *lock(&tv.shared.bound) == [Some(Bound { binds: 0, restarts }); 2]
+    }
+
+    #[test]
+    fn the_fake_listens_once_start_and_a_restart_return() {
+        // A start that does not wait loses the race against its device thread nearly every time.
+        for _ in 0..20 {
+            let tv = FakeTv::start(Options::default());
+            assert!(listens(&tv, 0), "after the start");
+            tv.restart_reporting_hash(None);
+            assert!(listens(&tv, 1), "after the restart");
         }
     }
 }

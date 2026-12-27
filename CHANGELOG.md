@@ -6,6 +6,7 @@ Changes of ww_niri on top of upstream niri. Upstream's own changes are in its re
 
 ### Fixed
 
+- `ww_niri_fake`: `start` and `restart_reporting_hash` return once the fake listens, so a fast client finds it.
 - The control API sends `OutputsChanged` when an output comes, goes, changes mode, scale or position, or takes focus (P2618#2dec-1056).
 - `outputs.list` lists outputs by name, in a stable order.
 

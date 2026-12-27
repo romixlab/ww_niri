@@ -16,7 +16,7 @@ use wire_weaver_server::{Accept, Accepted, Connection, Listener};
 use ww_device::MessageRx;
 
 use crate::server::{api_impl, Server};
-use crate::{Control, Shared};
+use crate::{Bound, Control, Shared};
 
 /// Longest message either way: window and player lists fit.
 pub(crate) const MESSAGE_LEN_MAX: usize = 32 * 1024;
@@ -65,10 +65,10 @@ pub(crate) async fn run(shared: Arc<Shared>, path: String, motion_path: String) 
         if control.stop {
             return;
         }
-        let main = Paths::new(&shared, 0, path.clone(), |path| {
+        let main = Paths::new(&shared, 0, control.restarts, path.clone(), |path| {
             InProcessListener::new(path, MESSAGE_LEN_MAX)
         });
-        let motion = Paths::new(&shared, 1, motion_path.clone(), |path| {
+        let motion = Paths::new(&shared, 1, control.restarts, motion_path.clone(), |path| {
             UdpListener::<_, MOTION_PEERS>::new(in_process::udp_device(path), MESSAGE_LEN_MAX)
         });
         let socket = async {
@@ -159,6 +159,8 @@ struct Paths<L, B> {
     shared: Arc<Shared>,
     /// Which path for [Shared::set_bound]: 0 main, 1 motion.
     index: usize,
+    /// The restarts of the server that accepts from it: a restart makes new paths.
+    restarts: u32,
     base: String,
     bind: B,
     /// The listener, and the rebinds and drops it was made after: a drop registers the path
@@ -168,10 +170,11 @@ struct Paths<L, B> {
 }
 
 impl<L, B: Fn(&str) -> L> Paths<L, B> {
-    fn new(shared: &Arc<Shared>, index: usize, base: String, bind: B) -> Self {
+    fn new(shared: &Arc<Shared>, index: usize, restarts: u32, base: String, bind: B) -> Self {
         Self {
             shared: shared.clone(),
             index,
+            restarts,
             base,
             bind,
             bound: None,
@@ -200,7 +203,11 @@ impl<L: Listener, B: Fn(&str) -> L> Listener for Paths<L, B> {
                     let listener = (self.bind)(&bound_path(&self.base, made.0));
                     (made, listener)
                 });
-                (self.shared).set_bound(self.index, wanted.map(|made| made.0));
+                let bound = wanted.map(|(binds, _)| Bound {
+                    binds,
+                    restarts: self.restarts,
+                });
+                self.shared.set_bound(self.index, bound);
             }
             let Self {
                 bound, control: rx, ..
