@@ -9,7 +9,7 @@ default:
 
 # `just test`: the whole workspace. `just test --changed`: only the crates changed against main and their dependents.
 test *flags:
-    {{ if flags == "--changed" { "tpm test changed -- cargo nextest run --workspace --locked" } else { "cargo nextest run --workspace --locked " + flags } }}
+    {{ if flags == "--changed" { "if command -v changedtests >/dev/null; then changedtests run -- --locked; else cargo nextest run --workspace --locked; fi" } else { "cargo nextest run --workspace --locked " + flags } }}
 
 # Format (nightly rustfmt, as CI), clippy and spirit_level's lints (spl check)
 lint:
