@@ -13,7 +13,7 @@ use wire_weaver_server::in_process::InProcessListener;
 use wire_weaver_server::local_socket::LocalSocketIncoming;
 use wire_weaver_server::udp::UdpListener;
 use wire_weaver_server::{Accept, Accepted, Connection, Listener};
-use ww_device::MessageRx;
+use ww_device::{Addressed, MessageRx};
 
 use crate::server::{api_impl, Server};
 use crate::{Bound, Control, Shared};
@@ -247,6 +247,7 @@ pub(crate) struct Cut<R> {
 impl<R: MessageRx> MessageRx for Cut<R> {
     /// `None`: a knob ended the connection.
     type Error = Option<R::Error>;
+    type Key = R::Key;
 
     async fn wait_message(&mut self) -> Result<(), Option<R::Error>> {
         let drops = self.drops;
@@ -256,8 +257,16 @@ impl<R: MessageRx> MessageRx for Cut<R> {
         }
     }
 
-    fn message(&self) -> Option<(u8, &[u8])> {
+    fn message(&self) -> Option<(R::Key, u8, &[u8])> {
         self.inner.message()
+    }
+
+    fn addressed(&self) -> Addressed {
+        self.inner.addressed()
+    }
+
+    fn received(&self) -> u64 {
+        self.inner.received()
     }
 
     fn consume(&mut self) {

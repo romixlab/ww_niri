@@ -4,6 +4,11 @@ Changes of ww_niri on top of upstream niri. Upstream's own changes are in its re
 
 ## [Unreleased]
 
+### Changed
+
+- **Breaking:** wire_weaver moves to 0.27.0, link generation 2: update niri, mounted programs, `wwn` and apps together (P2618#27dec-1903).
+- **Breaking:** `ww_niri_client`: `TvError::Refused` holds a `CommonReply` and prints the TV's reason in words (P2618#27dec-1903).
+
 ### Fixed
 
 - `ww_niri_fake`: `start` and `restart_reporting_hash` return once the fake listens, so a fast client finds it.
