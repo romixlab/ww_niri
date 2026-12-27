@@ -456,7 +456,7 @@ fn stream_error(e: StreamError) -> TvError {
 fn connected_address(client: &NiriClient) -> Option<String> {
     let state = client.cmd.connection_state()?;
     match &*state.borrow() {
-        wire_weaver_client::ConnectionState::Connected { address } => Some(address.clone()),
+        wire_weaver_client::ConnectionState::Connected { address, .. } => Some(address.clone()),
         _ => None,
     }
 }

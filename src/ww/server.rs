@@ -871,7 +871,7 @@ impl Server {
         match self.input.position().await {
             Some(position) => GetResult::Value(position),
             None => GetResult::GetError(CommonError::WrongState {
-                reason: MaxLen::new_unchecked("compositor gone"),
+                reason: Detail::text("compositor gone"),
             }),
         }
     }
@@ -1041,7 +1041,7 @@ impl Server {
         cx: &mut Context<'_, impl EventOut>,
         _index_chain: [ResourceIndex; 1],
         request: MountRequest<'_, '_>,
-    ) -> MountAnswer {
+    ) -> MountAnswer<'_> {
         self.forwarder.forward(cx.call(), &request)
     }
 
@@ -1062,7 +1062,7 @@ impl Server {
             Some(Ok(name)) => Value(MountNameOwned(name)),
             // unmounted since the index check
             _ => GetError(CommonError::WrongState {
-                reason: MaxLen::new_unchecked("unmounted"),
+                reason: Detail::text("unmounted"),
             }),
         }
     }
@@ -1076,15 +1076,18 @@ impl Server {
 
 impl WireWeaverAsyncApiBackend for Server {
     type Medium = ();
+    type Lock = wire_weaver::NoopRawMutex;
 
     async fn process_bytes<'a>(
         &mut self,
-        out: &mut EventWriter<'_, impl MessageSink>,
+        origin: &CallContext,
+        out: &mut EventQueue<'_, Self::Lock>,
         medium: (),
         data: &[u8],
         scratch: &'a mut [u8],
     ) -> Result<&'a [u8], ShrinkWrapError> {
-        self.process_request_bytes(data, scratch, out, medium).await
+        self.process_request_from(origin, data, scratch, out, medium)
+            .await
     }
 
     fn version(&self) -> FullVersion<'_> {
@@ -1107,6 +1110,10 @@ impl WireWeaverSharedApiBackend for Server {
 
     fn is_shared(data: &[u8]) -> bool {
         Self::is_shared(data)
+    }
+
+    fn reply_room(data: &[u8], limit: usize) -> usize {
+        Self::reply_room(data, limit)
     }
 
     async fn process_shared_bytes<'a>(
@@ -1135,7 +1142,7 @@ pub mod api_impl {
 /// The wire answer for a missing default sink or a failed audio command.
 fn audio_unavailable(reason: &'static str) -> CommonError<'static> {
     CommonError::WrongState {
-        reason: MaxLen::new_unchecked(reason),
+        reason: Detail::text(reason),
     }
 }
 
@@ -1150,7 +1157,7 @@ fn audio_set(res: Result<(), super::audio::AudioError>) -> SetResult<CommonError
                 super::audio::AudioError::Closed => audio_unavailable("audio server gone"),
                 super::audio::AudioError::Io(_) => CommonError::Fault { code: 0 },
                 super::audio::AudioError::Server(_) => CommonError::Refused {
-                    reason: MaxLen::new_unchecked("audio server refused the command"),
+                    reason: Detail::text("audio server refused the command"),
                 },
             })
         }

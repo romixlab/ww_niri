@@ -2,8 +2,7 @@
 
 use std::sync::Arc;
 
-use wire_weaver_client::CallError;
-use wire_weaver_client::ww_error::CommonErrorOwned;
+use wire_weaver_client::{CallError, CommonReply};
 use ww_niri_api::{
     BrowserErrorOwned, InputErrorOwned, LaunchErrorOwned, MediaErrorOwned, OverlayError,
     WindowError,
@@ -28,8 +27,8 @@ pub enum TvError {
     #[error("input: {0:?}")]
     Input(InputErrorOwned),
     /// A protocol-level answer: no such index, busy, the property can't be read or written.
-    #[error("the TV refused: {0:?}")]
-    Refused(CommonErrorOwned),
+    #[error("the TV refused: {0}")]
+    Refused(CommonReply),
     /// The TV's API has no such method: an older ww_niri.
     #[error("the TV does not implement {resource}")]
     Unimplemented { resource: String },
@@ -78,7 +77,6 @@ api_error!(
     BrowserErrorOwned => Browser,
     MediaErrorOwned => Media,
     InputErrorOwned => Input,
-    CommonErrorOwned => Refused,
 );
 
 impl<E: ApiError> From<CallError<E>> for TvError {

@@ -94,7 +94,7 @@ fn slot(chain: [ResourceIndex; 1]) -> u8 {
 
 fn refused(reason: &'static str) -> CommonError<'static> {
     CommonError::Refused {
-        reason: MaxLen::new_unchecked(reason),
+        reason: Detail::text(reason),
     }
 }
 
@@ -744,7 +744,7 @@ impl Server {
                 description: sink.description,
             }),
             GetResult::Value(None) => GetResult::GetError(CommonError::WrongState {
-                reason: MaxLen::new_unchecked("no default sink"),
+                reason: Detail::text("no default sink"),
             }),
             GetResult::GetError(err) => GetResult::GetError(err),
             GetResult::Unimplemented => GetResult::Unimplemented,
@@ -1020,7 +1020,7 @@ impl Server {
         cx: &mut Context<'_, impl EventOut>,
         _index_chain: [ResourceIndex; 1],
         request: MountRequest<'_, '_>,
-    ) -> MountAnswer {
+    ) -> MountAnswer<'_> {
         self.forwarder.forward(cx.call(), &request)
     }
 
@@ -1090,16 +1090,19 @@ impl Server {
 
 impl WireWeaverAsyncApiBackend for Server {
     type Medium = ();
+    type Lock = wire_weaver::CriticalSectionRawMutex;
 
     async fn process_bytes<'a>(
         &mut self,
-        out: &mut EventWriter<'_, impl MessageSink>,
+        origin: &CallContext,
+        out: &mut EventQueue<'_, Self::Lock>,
         medium: (),
         data: &[u8],
         scratch: &'a mut [u8],
     ) -> Result<&'a [u8], ShrinkWrapError> {
         self.lag().await;
-        self.process_request_bytes(data, scratch, out, medium).await
+        self.process_request_from(origin, data, scratch, out, medium)
+            .await
     }
 
     fn version(&self) -> FullVersion<'_> {
@@ -1123,6 +1126,10 @@ impl WireWeaverSharedApiBackend for Server {
 
     fn is_shared(data: &[u8]) -> bool {
         Self::is_shared(data)
+    }
+
+    fn reply_room(data: &[u8], limit: usize) -> usize {
+        Self::reply_room(data, limit)
     }
 
     async fn process_shared_bytes<'a>(
