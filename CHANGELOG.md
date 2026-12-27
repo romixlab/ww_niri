@@ -4,6 +4,8 @@ Changes of ww_niri on top of upstream niri. Upstream's own changes are in its re
 
 ## [Unreleased]
 
+## [26.25.0] - 2026-12-27
+
 ### Changed
 
 - **Breaking:** wire_weaver moves to 0.27.0, link generation 2: update niri, mounted programs, `wwn` and apps together (P2618#27dec-1903).
