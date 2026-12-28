@@ -23,3 +23,6 @@ std = ["ww_api/std", "ww_keyed/std", "ww_si/std"]
 ww_api.workspace = true
 ww_keyed.workspace = true
 ww_si = { workspace = true, features = ["time", "dimensionless", "u16", "u32", "u64", "i64"] }
+
+[dev-dependencies]
+wire_weaver_evolution.workspace = true

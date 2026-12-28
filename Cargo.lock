@@ -5470,6 +5470,7 @@ dependencies = [
  "ron",
  "serde",
  "shrink_wrap",
+ "wire_weaver_core",
  "ww_numeric",
  "ww_self",
  "ww_snapshots",
@@ -5682,6 +5683,7 @@ dependencies = [
 name = "ww_niri_api"
 version = "0.1.0"
 dependencies = [
+ "wire_weaver_evolution",
  "ww_api",
  "ww_keyed",
  "ww_si",

@@ -1,0 +1,7 @@
+# The files of this api_snapshots/ directory with their SHA-256, written by `ww api save`.
+# Codegen includes this file, so a snapshot added here rebuilds the crates that read the directory.
+# `ww api check` fails when it doesn't match the files: run `ww api save` again rather than editing it.
+index_format = 1
+
+[files]
+"ww_niri_api_0_1_0.ron" = "50e537514d0d83a6626a58904fb2ef75f8d5a9b3ac2cfcda91a6d04b7f3b9470"
