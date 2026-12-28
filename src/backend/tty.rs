@@ -2306,6 +2306,46 @@ impl Tty {
         }
     }
 
+    /// The connected outputs whose CRTC shows no framebuffer of this niri: the text console's,
+    /// another program's, or none. Empty while the outputs are off or another VT is in front.
+    #[cfg(feature = "ww")]
+    pub fn outputs_without_own_framebuffer(&self) -> Vec<String> {
+        let mut foreign = Vec::new();
+        for device in self.devices.values().filter(|d| d.drm.is_active()) {
+            // The kernel lists only the framebuffers made through this file descriptor.
+            let own = device.drm.resource_handles();
+            for (&crtc, surface) in &device.surfaces {
+                let shown = device.drm.get_crtc(crtc).map(|info| info.framebuffer());
+                let is_own = match (&own, &shown) {
+                    (Ok(own), Ok(Some(shown))) => own.framebuffers().contains(shown),
+                    _ => false,
+                };
+                if !is_own {
+                    let name = &surface.name.connector;
+                    debug!("{name}: {crtc:?} shows {shown:?}, not one of this niri");
+                    foreign.push(name.clone());
+                }
+            }
+        }
+        foreign
+    }
+
+    /// Makes the next frame of these outputs a whole one that sets the CRTC again, as after a VT
+    /// switch.
+    #[cfg(feature = "ww")]
+    pub fn reset_outputs(&mut self, connectors: &[String]) {
+        for device in self.devices.values_mut() {
+            for surface in device.surfaces.values_mut() {
+                if connectors.contains(&surface.name.connector) {
+                    if let Err(err) = surface.compositor.reset_state() {
+                        warn!("error resetting DrmCompositor state: {err:?}");
+                    }
+                    surface.compositor.reset_buffers();
+                }
+            }
+        }
+    }
+
     pub fn set_output_on_demand_vrr(&mut self, niri: &mut Niri, output: &Output, enable_vrr: bool) {
         let _span = tracy_client::span!("Tty::set_output_on_demand_vrr");
 
