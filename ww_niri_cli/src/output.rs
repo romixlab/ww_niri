@@ -4,10 +4,11 @@ use std::time::Duration;
 
 use serde_json::{Value, json};
 use ww_niri_api::{
-    BrowserPhase, BrowserStateOwned, InfoOwned, OutputOwned, PlaybackStateOwned, PlaybackStatus,
-    PlayerInfoOwned, PlayerSourceOwned, PointerPosition, SinkOwned, WindowOwned,
+    BrowserPhase, BrowserStateOwned, ClaimOverOwned, InfoOwned, KeyClaimInfoOwned, OutputOwned,
+    PlaybackStateOwned, PlaybackStatus, PlayerInfoOwned, PlayerSourceOwned, PointerPosition,
+    SinkOwned, WindowOwned,
 };
-use ww_niri_client::{AudioState, Snapshot};
+use ww_niri_client::{AudioState, ClaimedKey, Snapshot};
 
 /// Prints `value` as pretty JSON, or `text` for people.
 pub fn emit(json: bool, value: Value, text: &str) {
@@ -358,4 +359,42 @@ pub fn pointer_position(p: &PointerPosition) -> (Value, String) {
     });
     let text = format!("({}, {})", p.x.get(), p.y.get());
     (value, text)
+}
+
+/// One line of `wwn claim-keys` per press or release: `Up down`, or ndjson.
+pub fn claimed_key(json: bool, k: &ClaimedKey) -> String {
+    if json {
+        json!({"key": k.key, "pressed": k.pressed}).to_string()
+    } else {
+        format!("{} {}", k.key, if k.pressed { "down" } else { "up" })
+    }
+}
+
+pub fn claims(claims: &[KeyClaimInfoOwned]) -> (Value, String) {
+    let apps = |over: &ClaimOverOwned| match over {
+        ClaimOverOwned::Apps(apps) => Some(apps.clone()),
+        _ => None,
+    };
+    let value = Value::Array(
+        claims
+            .iter()
+            .map(|c| json!({"key": c.claim.key, "over": apps(&c.claim.over)}))
+            .collect(),
+    );
+    let text = claims
+        .iter()
+        .map(|c| match apps(&c.claim.over) {
+            Some(apps) => format!("{}  over {}", c.claim.key, apps.join(", ")),
+            None => format!("{}  over anything", c.claim.key),
+        })
+        .collect::<Vec<_>>()
+        .join("\n");
+    (
+        value,
+        if claims.is_empty() {
+            "no keys claimed".to_owned()
+        } else {
+            text
+        },
+    )
 }
