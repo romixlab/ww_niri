@@ -11,6 +11,7 @@ Changes of ww_niri on top of upstream niri. Upstream's own changes are in its re
 - `wwn claim-keys` prints claimed keys as they are pressed; `wwn claims` lists every client's claims (P2618#28dec-1347c).
 - docs/ww/Keys.md: a window rule for a list over a full-screen player, and keys to claim (P2618#28dec-1347c).
 - `ww_niri_api`: API snapshots, and a test that checks each change against them (P2618#28dec-1347c).
+- Under a systemd watchdog niri takes a lost output back, and asks for its restart when it cannot (P2618#28dec-1557).
 
 ## [26.25.0] - 2026-12-27
 
