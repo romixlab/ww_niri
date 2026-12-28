@@ -9,8 +9,22 @@ fn every_module_registered_itself() {
     assert_eq!(
         names,
         [
-            "info", "windows", "outputs", "launch", "slot", "player", "audio", "volume", "mute",
-            "pointer", "type", "keys", "key-down", "watch",
+            "info",
+            "windows",
+            "outputs",
+            "launch",
+            "slot",
+            "player",
+            "audio",
+            "volume",
+            "mute",
+            "pointer",
+            "type",
+            "keys",
+            "key-down",
+            "claim-keys",
+            "claims",
+            "watch",
         ]
     );
 }

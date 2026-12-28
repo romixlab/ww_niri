@@ -37,6 +37,7 @@ Each API resource is its own module under `src/cmd/`, registering its subcommand
 | `audio`, `volume PERCENT`, `mute on\|off` | the default sink |
 | `pointer move-to\|move-by\|click\|press [--for-ms]\|drag\|scroll` | the TV's pointer |
 | `type TEXT`, `keys COMBO`, `key-down KEY [--for-ms]` | the TV's keyboard |
+| `claim-keys KEY.. [--over APP_ID]`, `claims` | takes keys pressed on the TV and prints them until Ctrl+C; lists who takes which |
 | `watch` | the live model, one line per change, until Ctrl+C |
 
 `pointer press`/`key-down` hold for `--for-ms` (default 1000) then release themselves, all

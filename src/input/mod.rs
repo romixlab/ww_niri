@@ -484,6 +484,12 @@ impl State {
             self.hide_cursor_if_needed();
         }
 
+        // Before anything can take the release for itself: the claimer hears of every one.
+        #[cfg(feature = "ww")]
+        if !pressed {
+            self.niri.ww.claimed_key_up(event.key_code());
+        }
+
         let is_inhibiting_shortcuts = self.is_inhibiting_shortcuts();
 
         // Accessibility modifier grabs should override XKB state changes (e.g. Caps Lock), so we
@@ -688,6 +694,13 @@ impl State {
 
                 if pressed {
                     this.niri.cancel_interrupted_release_binds();
+                }
+
+                #[cfg(feature = "ww")]
+                if pressed && this.ww_claimed_key_down(key_code, modified, raw, modifiers) {
+                    // Its release stays from the clients too.
+                    this.niri.suppressed_keys.insert(key_code);
+                    return ShouldInterceptResult::InterceptOnly;
                 }
 
                 let is_locked = this.niri.is_locked();

@@ -34,6 +34,7 @@ tv.advance(Duration::from_secs(1)); // the slot's window maps: Running
 | `set_reachable(false)` | Drops the connections and refuses new ones until reachable again. |
 | `rebind` | Moves both paths, as ww_niri moves its listeners to a new address: open connections go on, the old paths refuse new clients. |
 | `resync` | Sends `Resync` on the `events` stream and refreshes every observer. |
+| `press_key` | A person presses a key of the TV's remote; answers whether a client that claimed it got it. |
 | `open_window`, `close_window`, `set_audio`, `set_sink` | Changes made on the TV itself. |
 | `mount`, `unmount`, `mount_presence` | The `ext` mount slots, as `mount` lines of ww.kdl: a program on a Unix socket reached through the TV's link. |
 | `Options::socket` | Serves the fake on a Unix socket too, as a program to mount (in another fake or in ww_niri). |

@@ -100,7 +100,7 @@ fn modifier(name: &str) -> Option<Keysym> {
 }
 
 /// A modifier or an xkb keysym name: exact first, then in any case (`return` is `Return`).
-fn keysym(name: &str) -> Option<Keysym> {
+pub(super) fn keysym(name: &str) -> Option<Keysym> {
     if let Some(sym) = modifier(name) {
         return Some(sym);
     }

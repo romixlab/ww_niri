@@ -64,6 +64,7 @@ struct FakeHost {
     fake: Fake,
     hub: Rc<RefCell<Hub>>,
     services: Option<Rc<Services>>,
+    key_claims: super::keys::Claims,
     overlay: super::overlay::Overlay,
     stop: bool,
 }
@@ -225,6 +226,10 @@ impl WwHost for FakeHost {
 
     fn overlay_show_only(&mut self) -> Option<ww_niri_api::ShowOnlyOwned> {
         self.overlay.show_only().cloned()
+    }
+
+    fn key_claims(&mut self) -> &mut super::keys::Claims {
+        &mut self.key_claims
     }
 
     fn services(&mut self) -> Rc<Services> {
@@ -446,6 +451,7 @@ fn bench_on(
             fake: host_fake,
             hub: hub.clone(),
             services: Some(services),
+            key_claims: super::keys::Claims::default(),
             overlay: super::overlay::Overlay::default(),
             stop: false,
         };
@@ -1220,6 +1226,64 @@ fn overlay_put_lift_dismiss_and_the_connection_end() {
                 &format!("lift owned by 1: [{}]", shown.0 + 1),
             ]
         );
+    });
+}
+
+#[test]
+fn claimed_keys_belong_to_the_connection() {
+    use exact_units::Millis;
+    use ww_niri_api::{ClaimOverOwned, InputErrorOwned, KeyClaimOwned};
+
+    let bench = bench(vec![window(1, "mpv")]);
+    let url = bench.url.clone();
+    bench.run(async |list, _fake| {
+        let other = client_of(Medium::WebSocket, url).await;
+        let claim = |key: &str| KeyClaimOwned {
+            key: key.to_owned(),
+            over: ClaimOverOwned::Apps(vec!["mpv".to_owned()]),
+        };
+        let minute = Millis::<u32>::new(60_000);
+        let input = list.input();
+        let keyboard = input.keyboard();
+        let up = vec![claim("Up"), claim("return")];
+        (keyboard.claim_keys(up.clone(), minute).call().await).unwrap();
+
+        let input = other.input();
+        let watching = input.keyboard();
+        (watching.claim_keys(vec![claim("5")], minute).call().await).unwrap();
+        // A renewal keeps its place behind the claims that came later.
+        (keyboard.claim_keys(up, minute).call().await).unwrap();
+        let listed = watching.claimed_keys().call().await.unwrap();
+        let listed: Vec<_> = (listed.iter())
+            .map(|c| (c.claim.key.as_str(), c.own))
+            .collect();
+        assert_eq!(listed, [("5", true), ("Up", false), ("return", false)]);
+
+        for (claims, lasts, want) in [
+            (
+                vec![claim("Nope")],
+                60_000,
+                InputErrorOwned::UnknownKey("Nope".to_owned()),
+            ),
+            (vec![claim("ctrl")], 60_000, InputErrorOwned::BadArgument),
+            (vec![claim("Up")], 0, InputErrorOwned::BadArgument),
+            (vec![claim("Up")], 60_001, InputErrorOwned::BadArgument),
+            (vec![claim("Up"); 65], 60_000, InputErrorOwned::BadArgument),
+        ] {
+            let res = keyboard.claim_keys(claims, Millis::new(lasts)).call().await;
+            assert_eq!(device_err(res), want);
+        }
+
+        // The connection ends and its claims with it; a refused call changed nothing before.
+        assert_eq!(watching.claimed_keys().call().await.unwrap().len(), 3);
+        drop(list);
+        tokio::time::timeout(Duration::from_secs(5), async {
+            while watching.claimed_keys().call().await.unwrap().len() > 1 {
+                tokio::time::sleep(Duration::from_millis(10)).await;
+            }
+        })
+        .await
+        .expect("the claims go with their connection");
     });
 }
 

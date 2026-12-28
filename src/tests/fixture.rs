@@ -116,7 +116,10 @@ impl Fixture {
         let source = Generic::new(fd, Interest::READ, Mode::Level);
         self.handle
             .insert_source(source, move |_, _, state: &mut State| {
-                state.client(id).dispatch();
+                let Some(client) = state.clients.iter_mut().find(|c| c.id == id) else {
+                    return Ok(PostAction::Remove);
+                };
+                client.dispatch();
                 Ok(PostAction::Continue)
             })
             .unwrap();
@@ -128,6 +131,11 @@ impl Fixture {
 
     pub fn client(&mut self, id: ClientId) -> &mut Client {
         self.state.client(id)
+    }
+
+    /// The client's process dies: its connection closes with everything still mapped.
+    pub fn kill_client(&mut self, id: ClientId) {
+        self.state.clients.retain(|c| c.id != id);
     }
 
     pub fn roundtrip(&mut self, id: ClientId) {

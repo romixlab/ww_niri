@@ -112,6 +112,8 @@ pub const METHODS: &[(&str, ErrorKind)] = &[
     ("input.keyboard.press_keys", ErrorKind::Input),
     ("input.keyboard.key_down", ErrorKind::Input),
     ("input.keyboard.key_up", ErrorKind::Input),
+    ("input.keyboard.claim_keys", ErrorKind::Input),
+    ("input.keyboard.claimed_keys", ErrorKind::None),
     ("overlay.put", ErrorKind::Overlay),
     ("overlay.lift", ErrorKind::Overlay),
     ("overlay.dismiss", ErrorKind::Overlay),

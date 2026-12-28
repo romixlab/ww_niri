@@ -6893,6 +6893,8 @@ impl Niri {
     }
 
     pub fn clear_input_state(&mut self) {
+        #[cfg(feature = "ww")]
+        self.ww.claimed_keys_up();
         self.suppressed_keys.clear();
         self.suppressed_buttons.clear();
         self.pending_release_binds.clear();

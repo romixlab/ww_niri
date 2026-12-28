@@ -10,15 +10,15 @@ use wire_weaver::prelude::MaxLen;
 use wire_weaver::ww_api::mount::MountNameOwned;
 use wire_weaver_client::{ClientLine, MountView};
 use ww_niri_api::{
-    Button, InfoOwned, ItemId, ItemOwned, Modifiers, OutputOwned, PlayerId, PlayerInfoOwned, Point,
-    ShowOnlyOwned, Transition, WindowId, WindowOwned,
+    Button, InfoOwned, ItemId, ItemOwned, KeyClaimInfoOwned, KeyClaimOwned, Modifiers, OutputOwned,
+    PlayerId, PlayerInfoOwned, Point, ShowOnlyOwned, Transition, WindowId, WindowOwned,
 };
 
 use crate::api::NiriClient;
 use crate::command::{Command, PlaybackAction, PlaybackTarget};
 use crate::config::{Address, Config, HOLD_LIMIT_MAX, HOLD_LIMIT_MIN};
 use crate::error::{StartError, TvError};
-use crate::model::{self, OverlayEnded, OverlayShown, Shared};
+use crate::model::{self, ClaimedKey, OverlayEnded, OverlayShown, Shared};
 use crate::queue::{self, Failed, Request};
 use crate::runtime;
 use crate::snapshot::{ConnectionState, Snapshot};
@@ -153,6 +153,13 @@ impl Tv {
         self.inner.shared.overlay_shown.subscribe()
     }
 
+    /// The keys this client claimed with [KeyboardCalls::claim_keys], each as it goes down and
+    /// comes up. One held when the link goes comes up here, as the TV has nobody to tell. A slow
+    /// reader misses the oldest and gets `Lagged`.
+    pub fn claimed_keys(&self) -> broadcast::Receiver<ClaimedKey> {
+        self.inner.shared.claimed_keys.subscribe()
+    }
+
     // ---- commands ----
 
     /// Queues a command and returns at once; a failure comes on [Tv::errors].
@@ -220,6 +227,16 @@ impl Tv {
     /// When the TV is offline or the call fails.
     pub async fn list_outputs(&self) -> Result<Vec<OutputOwned>, TvError> {
         Ok(self.inner.client.outputs().list().call().await?)
+    }
+
+    /// The keys every client claims now, those that get a key first at the front.
+    ///
+    /// # Errors
+    ///
+    /// When the TV is offline, older than the claims, or the call fails.
+    pub async fn list_claimed_keys(&self) -> Result<Vec<KeyClaimInfoOwned>, TvError> {
+        let input = self.inner.client.input();
+        Ok(input.keyboard().claimed_keys().call().await?)
     }
 
     /// # Errors
@@ -486,5 +503,11 @@ impl KeyboardCalls<'_> {
         /// Holds a key until [KeyboardCalls::key_up]; renewed within the hold limit.
         fn key_down(&self, key: String) => Command::KeyDown(key);
         fn key_up(&self, key: String) => Command::KeyUp(key);
+        /// Asks for keys pressed on the TV, by a remote, a keyboard or any client: they come on
+        /// [Tv::claimed_keys] and not to the focused window. Replaces this client's earlier
+        /// claims; none lets go of all. They end after `lasts`, at most a minute, and with this
+        /// client's connection: renew them well before, and again when it is back.
+        fn claim_keys(&self, claims: Vec<KeyClaimOwned>, lasts: Duration) =>
+            Command::ClaimKeys { claims, lasts };
     }
 }

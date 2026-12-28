@@ -187,12 +187,26 @@ impl Model {
 
     pub(crate) fn type_text(&mut self, text: &str) -> Result<(), InputErrorOwned> {
         keys::check_text(text)?;
+        for ch in text.chars() {
+            let mut one = [0; 4];
+            // Checked: every character is on a key.
+            self.tap_key(match ch {
+                '\n' => "Return",
+                '\t' => "Tab",
+                ' ' => "space",
+                ch => ch.encode_utf8(&mut one),
+            })?;
+        }
         self.log(InputEntry::Text(text.to_owned()));
         Ok(())
     }
 
     pub(crate) fn press_keys(&mut self, combo: &str) -> Result<(), InputErrorOwned> {
         keys::check_combo(combo)?;
+        // With a modifier it is no claimed key.
+        if !combo.contains('+') {
+            self.tap_key(combo.trim())?;
+        }
         self.log(InputEntry::Keys(combo.to_owned()));
         Ok(())
     }
@@ -211,6 +225,7 @@ impl Model {
         if let Some(held) = self.held_keys.iter_mut().find(|h| h.what == key) {
             (held.until_us, held.holder) = (until, holder);
         } else {
+            self.key_goes_down(key);
             self.held_keys.push(Held {
                 what: key.to_owned(),
                 until_us: until,
@@ -226,16 +241,14 @@ impl Model {
             return Err(InputErrorOwned::UnknownKey(key.to_owned()));
         }
         self.held_keys.retain(|h| h.what != key);
-        self.log(InputEntry::KeyUp {
-            key: key.to_owned(),
-            by: ReleasedBy::Call,
-        });
+        self.held_key_up(key.to_owned(), ReleasedBy::Call);
         Ok(())
     }
 
-    /// Connection `holder` ended: what it held comes up, its covers lift.
+    /// Connection `holder` ended: what it held comes up, its covers lift, its claims go.
     pub(crate) fn release_held_by(&mut self, holder: u64) {
         self.lift_items_owned_by(holder);
+        self.drop_claims_of(holder);
         let (released, held) = (self.held_buttons.drain(..)).partition(|h| h.holder == holder);
         self.held_buttons = held;
         for Held { what: button, .. } in released {
@@ -247,10 +260,7 @@ impl Model {
         let (released, held) = (self.held_keys.drain(..)).partition(|h| h.holder == holder);
         self.held_keys = held;
         for Held { what: key, .. } in released {
-            self.log(InputEntry::KeyUp {
-                key,
-                by: ReleasedBy::LinkDown,
-            });
+            self.held_key_up(key, ReleasedBy::LinkDown);
         }
     }
 }

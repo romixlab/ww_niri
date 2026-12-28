@@ -86,10 +86,18 @@ impl Hub {
             .retain(|(_, tx)| tx.try_send(event.clone()).is_ok());
     }
 
-    /// An event for connection `holder` alone; no observed property follows it.
-    pub fn emit_to(&self, holder: u64, event: &EventOwned) {
-        self.subscribers
-            .borrow_mut()
-            .retain(|(h, tx)| *h != holder || tx.try_send(event.clone()).is_ok());
+    /// An event for connection `holder` alone; no observed property follows it. Answers whether
+    /// the event waits for it: not without an open events stream, or with a full queue.
+    pub fn emit_to(&self, holder: u64, event: &EventOwned) -> bool {
+        let mut taken = false;
+        self.subscribers.borrow_mut().retain(|(h, tx)| {
+            if *h != holder {
+                return true;
+            }
+            let sent = tx.try_send(event.clone()).is_ok();
+            taken |= sent;
+            sent
+        });
+        taken
     }
 }

@@ -4,8 +4,8 @@ use std::time::Duration;
 
 use exact_units::{Fixed, Micros, Millis};
 use ww_niri_api::{
-    Button, ItemId, ItemOwned, Modifiers, PlayerId, Point, ShowOnlyOwned, Transition, Volume,
-    WindowId,
+    Button, ItemId, ItemOwned, KeyClaimOwned, Modifiers, PlayerId, Point, ShowOnlyOwned,
+    Transition, Volume, WindowId,
 };
 
 use crate::api::NiriClient;
@@ -115,6 +115,12 @@ pub enum Command {
     /// [Command::ReleaseAll].
     KeyDown(String),
     KeyUp(String),
+    /// Asks for keys pressed on the TV, for `lasts`; replaces this client's earlier claims, and
+    /// none lets go of all. They belong to this client's connection, as an overlay item does.
+    ClaimKeys {
+        claims: Vec<KeyClaimOwned>,
+        lasts: Duration,
+    },
     /// Releases every button and key held through this client: the app goes to the background.
     ReleaseAll,
     /// Puts up this client's overlay item `key`, or changes it. It belongs to this client's
@@ -146,6 +152,7 @@ pub(crate) enum Lane {
     Overlay(String),
     Dismiss,
     ShowOnly,
+    Claims,
 }
 
 impl Command {
@@ -180,13 +187,14 @@ impl Command {
             }
             Command::OverlayDismiss(_) => Lane::Dismiss,
             Command::OverlayShowOnly(_) => Lane::ShowOnly,
+            Command::ClaimKeys { .. } => Lane::Claims,
         }
     }
 
     /// Folds `next`, queued right after `self`, into `self` when one call does both: moves and
     /// wheel turns add up, a volume or mute replaces the one before, a put of an overlay item
-    /// replaces the one before of its key, seeks add up and a position replaces what came before
-    /// it. Gives `next` back otherwise.
+    /// replaces the one before of its key, claims replace those before, seeks add up and a position
+    /// replaces what came before it. Gives `next` back otherwise.
     pub(crate) fn merge(&mut self, next: Command) -> Result<(), Command> {
         use PlaybackAction::{SeekBy, SetPosition};
         match (self, next) {
@@ -236,6 +244,10 @@ impl Command {
             }
             (Command::SetMuted(m), Command::SetMuted(n)) => {
                 *m = n;
+                Ok(())
+            }
+            (this @ Command::ClaimKeys { .. }, next @ Command::ClaimKeys { .. }) => {
+                *this = next;
                 Ok(())
             }
             (Command::OverlayShowOnly(f), Command::OverlayShowOnly(n)) => {
@@ -328,6 +340,12 @@ async fn execute_unit(
             .overlay()
             .write_show_only(filter.clone())
             .write()
+            .await?),
+        Command::ClaimKeys { claims, lasts } => Ok(client
+            .input()
+            .keyboard()
+            .claim_keys(claims.clone(), millis(*lasts, "how long the claims last")?)
+            .call()
             .await?),
         Command::TypeText(_) | Command::PressKeys(_) | Command::KeyDown(_) | Command::KeyUp(_) => {
             keyboard(client, command, hold).await

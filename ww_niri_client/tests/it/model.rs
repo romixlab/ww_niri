@@ -52,8 +52,11 @@ fn changes_on_the_tv_reach_the_snapshot() {
         .await;
 
         let id = fake.open_window("org.telegram.desktop", "Telegram");
-        let s = until(&tv, "Telegram's window", |s| s.window(id).is_some()).await;
-        assert_eq!(s.focused().map(|w| w.id), Some(id));
+        // The window and its focus are two events, with a snapshot between them.
+        until(&tv, "Telegram's window with the focus", |s| {
+            s.focused().is_some_and(|w| w.id == id)
+        })
+        .await;
 
         // The mpv window closes: its player goes with it.
         fake.close_window(WindowId(2)).unwrap();

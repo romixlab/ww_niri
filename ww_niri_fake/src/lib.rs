@@ -43,7 +43,9 @@ use record::Record;
 pub use record::{Call, ErrorKind, Fail, FailError, METHODS};
 use tokio::sync::{watch, Notify};
 use wire_weaver_server::Fanout;
-use ww_niri_api::{InfoOwned, PointerPosition, ShowOnlyOwned, WindowError, WindowId, WindowOwned};
+use ww_niri_api::{
+    InfoOwned, InputErrorOwned, PointerPosition, ShowOnlyOwned, WindowError, WindowId, WindowOwned,
+};
 
 /// How the fake TV starts.
 #[derive(Clone, Debug)]
@@ -515,6 +517,17 @@ impl FakeTv {
     /// The default sink changed, or went (`None`).
     pub fn set_sink(&self, sink: Option<Sink>) {
         self.shared.with(|m| m.set_sink(sink));
+    }
+
+    /// A person presses and releases a key of the TV's remote or keyboard, by its keysym name;
+    /// whether a client that claimed it got it (`input.keyboard.claim_keys`), else the focused
+    /// window did.
+    ///
+    /// # Errors
+    ///
+    /// `UnknownKey` for a name the fake has no key for.
+    pub fn press_key(&self, key: &str) -> Result<bool, InputErrorOwned> {
+        self.shared.with(|m| m.tap_key(key))
     }
 
     /// The TV's screen came on the HDMI port, or went (TV off or unplugged): `outputs.list` is

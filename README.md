@@ -145,6 +145,10 @@ We also have a community Discord server: https://discord.gg/vT8Sfjy7sx
 
 Control API clients put items on one layer above the windows: covers, texts, a clock, notices, meters, each owned by its client and stacked by priority, each over its own blur, dim and colour or image fill. One shared filter can show only some of them. ww_niri shows the volume on every change, at the place `volume-indicator` in `ww.kdl` gives. See [docs/ww/Overlay.md](docs/ww/Overlay.md).
 
+## Keys for a window over the player (ww_niri)
+
+A translucent window, a channel list, can lie over a full-screen player and take the keys while it is open; the player keeps its size and goes on. While it is closed, its client can claim chosen keys over the control API, over the player alone or over anything. See [docs/ww/Keys.md](docs/ww/Keys.md).
+
 ## Mounted programs (ww_niri)
 
 A `mount NAME unix:PATH` line of `ww.kdl` puts the API another local program serves on that socket into the control API at `ext[NAME]`: clients reach it over their link to the TV, and the program restarts without touching the screen. See [docs/ww/Mounts.md](docs/ww/Mounts.md).

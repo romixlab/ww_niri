@@ -7,9 +7,9 @@ use exact_units::Fixed;
 use wire_weaver::ww_api::{Totals, TotalsSession};
 use wire_weaver_client::CallError;
 use ww_niri_api::{
-    BrowserErrorOwned, BrowserPhase, BrowserSlot, Button, Delta, InputErrorOwned, LaunchErrorOwned,
-    MediaErrorOwned, Modifiers, PlaybackStatus, PlayerSourceOwned, Point, SurfaceOwned, Volume,
-    WindowError, WindowId,
+    BrowserErrorOwned, BrowserPhase, BrowserSlot, Button, ClaimOverOwned, Delta, InputErrorOwned,
+    KeyClaimOwned, LaunchErrorOwned, MediaErrorOwned, Modifiers, PlaybackStatus, PlayerSourceOwned,
+    Point, SurfaceOwned, Volume, WindowError, WindowId,
 };
 use ww_niri_fake::{ErrorKind, InputEntry, ReleasedBy, METHODS};
 
@@ -249,6 +249,16 @@ fn every_method_answers() {
             .call()
             .await
             .unwrap();
+        let claims = vec![KeyClaimOwned {
+            key: "XF86AudioPlay".to_owned(),
+            over: ClaimOverOwned::Anything,
+        }];
+        let lasts = Fixed::new(60_000);
+        (keyboard.claim_keys(claims.clone(), lasts).call().await).unwrap();
+        let claimed = keyboard.claimed_keys().call().await.unwrap();
+        assert!(claimed[0].own);
+        assert_eq!(claimed[0].claim, claims[0]);
+        (keyboard.claim_keys(Vec::new(), lasts).call().await).unwrap();
         keyboard
             .key_down("XF86AudioPlay".to_owned(), Some(Fixed::new(500)))
             .call()

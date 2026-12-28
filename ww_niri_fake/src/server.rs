@@ -17,9 +17,10 @@ use ww_client_server::ResourceIndex;
 use ww_keyed::KeyEvent;
 use ww_niri_api::{
     BrowserErrorOwned, BrowserStateOwned, Button, Delta, InfoOwned, InputErrorOwned, ItemId,
-    ItemInfoOwned, ItemOwned, LaunchErrorOwned, Launched, MediaErrorOwned, Modifiers, OutputOwned,
-    OverlayError, PlaybackStateOwned, PlayerInfoOwned, PlayerSourceOwned, Point, PointerPosition,
-    Px, ShowOnlyOwned, SinkOwned, Transition, WindowError, WindowId, WindowOwned,
+    ItemInfoOwned, ItemOwned, KeyClaimInfoOwned, KeyClaimOwned, LaunchErrorOwned, Launched,
+    MediaErrorOwned, Modifiers, OutputOwned, OverlayError, PlaybackStateOwned, PlayerInfoOwned,
+    PlayerSourceOwned, Point, PointerPosition, Px, ShowOnlyOwned, SinkOwned, Transition,
+    WindowError, WindowId, WindowOwned,
 };
 use ww_stream::totals::TotalsRx;
 
@@ -268,11 +269,13 @@ impl Server {
     async fn events(&mut self, _cx: &mut Context<'_, impl EventOut>) -> RpcResult<()> {
         self.begin("events", None, "()".to_owned());
         self.events_open = true;
+        self.with(|m| m.set_listening(self.holder, true));
         RpcResult::Ready(())
     }
 
     async fn close_events(&mut self, _cx: &mut Context<'_, impl EventOut>) {
         self.events_open = false;
+        self.with(|m| m.set_listening(self.holder, false));
     }
 
     async fn sideband_events(
@@ -1000,6 +1003,27 @@ impl Server {
         })
     }
 
+    async fn input_keyboard_claim_keys(
+        &mut self,
+        _cx: &mut Context<'_, impl EventOut>,
+        claims: Vec<KeyClaimOwned>,
+        lasts: Millis<u32>,
+    ) -> Res<'_, InputErrorOwned> {
+        let args = format!("({claims:?}, {})", lasts.get());
+        let owner = self.holder;
+        self.op("input.keyboard.claim_keys", None, args, |m| {
+            m.claim_keys(owner, claims, lasts)
+        })
+    }
+
+    async fn input_keyboard_claimed_keys(
+        &mut self,
+        _cx: &mut Context<'_, impl EventOut>,
+    ) -> RpcResult<Vec<KeyClaimInfoOwned>> {
+        self.begin("input.keyboard.claimed_keys", None, "()".to_owned());
+        RpcResult::Ready(self.with(|m| m.claimed_keys(self.holder)))
+    }
+
     fn valid_indices_root_ext(&mut self) -> ValidIndices<'_> {
         self.ext_valid = self.shared.ext.indices();
         ValidIndices::List(RefVec::Slice {
@@ -1217,7 +1241,8 @@ impl wire_weaver_server::Backend for Server {
         self.observe_buf = buf;
     }
 
-    /// The link went: nothing this connection held stays down, its overlay items lift.
+    /// The link went: nothing this connection held stays down, its overlay items lift, its
+    /// claimed keys are free.
     async fn end(&mut self) {
         let holder = self.holder;
         self.shared.with(|m| m.release_held_by(holder));

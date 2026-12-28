@@ -73,6 +73,34 @@ fn is_modifier(name: &str) -> bool {
     )
 }
 
+/// The modifiers by the keysym names of their keys.
+const MODIFIER_KEYS: &[&str] = &[
+    "Control_L",
+    "Control_R",
+    "Shift_L",
+    "Shift_R",
+    "Alt_L",
+    "Alt_R",
+    "Super_L",
+    "Super_R",
+    "Caps_Lock",
+];
+
+/// A modifier, by its name or the name of its key.
+pub(crate) fn is_modifier_key(name: &str) -> bool {
+    is_modifier(name) || MODIFIER_KEYS.iter().any(|k| k.eq_ignore_ascii_case(name))
+}
+
+/// Whether two names are the same key: names in any case, characters exactly (`A` needs Shift).
+pub(crate) fn is_same(a: &str, b: &str) -> bool {
+    a == b || (a.len() > 1 && a.eq_ignore_ascii_case(b))
+}
+
+/// A key no connection can claim: a modifier, or one niri keeps for itself.
+pub(crate) fn is_reserved(name: &str) -> bool {
+    is_modifier_key(name) || name == "XF86PowerOff" || name.starts_with("XF86Switch_VT_")
+}
+
 /// A modifier or a keysym name: exact first, then in any case (`return` is `Return`).
 pub(crate) fn is_key(name: &str) -> bool {
     if is_modifier(name) {

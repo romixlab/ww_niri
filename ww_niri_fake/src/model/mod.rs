@@ -12,6 +12,7 @@ use ww_niri_api::{
     WorkspaceId,
 };
 
+mod claims;
 mod input;
 mod overlay;
 
@@ -267,6 +268,8 @@ pub(crate) struct Model {
     pointer: (i32, i32),
     held_buttons: Vec<Held<Button>>,
     held_keys: Vec<Held<String>>,
+    /// The keys connections claimed.
+    claims: claims::Claims,
     /// The overlay's items by id.
     overlay: BTreeMap<u64, OverlayItem>,
     /// The last overlay item id handed out.
@@ -315,6 +318,7 @@ impl Model {
             pointer: (OUTPUT_WIDTH_PX / 2, OUTPUT_HEIGHT_PX / 2),
             held_buttons: Vec::new(),
             held_keys: Vec::new(),
+            claims: claims::Claims::default(),
             overlay: BTreeMap::new(),
             next_item_id: 0,
             mute_held: None,
@@ -403,10 +407,7 @@ impl Model {
             (self.held_keys.drain(..)).partition(|h| h.until_us <= now);
         self.held_keys = held;
         for Held { what: key, .. } in expired {
-            self.log(InputEntry::KeyUp {
-                key,
-                by: ReleasedBy::HoldLimit,
-            });
+            self.held_key_up(key, ReleasedBy::HoldLimit);
         }
     }
 

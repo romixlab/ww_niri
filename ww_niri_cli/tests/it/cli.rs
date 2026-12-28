@@ -226,3 +226,32 @@ fn an_offline_tv_fails_within_the_connect_timeout() {
         assert!(started.elapsed() < Duration::from_secs(10), "{err}");
     });
 }
+
+#[test]
+fn claim_keys_takes_a_key_until_it_ends() {
+    let fake = fake();
+    run(async {
+        let claimed = async {
+            while !fake.press_key("Up").unwrap() {
+                tokio::time::sleep(Duration::from_millis(2)).await;
+            }
+            // Nobody claimed this one.
+            assert!(!fake.press_key("Down").unwrap());
+            wwn(&fake, &["claims"]).await.unwrap();
+        };
+        tokio::select! {
+            ended = wwn(&fake, &["claim-keys", "Up", "--over", "kitty"]) => {
+                panic!("claim-keys runs until Ctrl+C: {ended:?}")
+            }
+            () = super::soon("the claim", claimed) => {}
+        }
+        super::soon("the key is free again", async {
+            while fake.press_key("Up").unwrap() {
+                tokio::time::sleep(Duration::from_millis(2)).await;
+            }
+        })
+        .await;
+        let err = wwn(&fake, &["claim-keys", "Nope"]).await.unwrap_err();
+        assert!(err.to_string().contains("UnknownKey"), "{err}");
+    });
+}

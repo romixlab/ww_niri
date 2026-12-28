@@ -7,7 +7,7 @@ use ww_niri_api::{BrowserErrorOwned, Button, Modifiers, Point};
 use ww_niri_client::{Command, TvError};
 use ww_niri_fake::{ClockMode, Fail, FakeTv, InputEntry, Options, ReleasedBy};
 
-use super::{config, connect, fake, run, until_fake};
+use super::{config, connect, fake, run, soon, until_fake};
 
 fn calls_of(fake: &FakeTv, method: &str) -> Vec<String> {
     fake.calls()
@@ -349,5 +349,78 @@ fn show_only_reaches_the_tv() {
         assert_eq!(fake.show_only(), Some(status));
         tv.overlay().show_only(None).await.unwrap();
         assert_eq!(fake.show_only(), None);
+    });
+}
+
+#[test]
+fn claimed_keys_come_to_the_claimer_until_the_link_goes() {
+    use ww_niri_api::{ClaimOverOwned, KeyClaimOwned};
+    use ww_niri_client::ClaimedKey;
+
+    let fake = fake();
+    run(async {
+        let (tv, other) = (connect(&fake).await, connect(&fake).await);
+        let (mut keys, mut others) = (tv.claimed_keys(), other.claimed_keys());
+        let claim = |key: &str, over| KeyClaimOwned {
+            key: key.to_owned(),
+            over,
+        };
+        let claims = vec![
+            claim("Menu", ClaimOverOwned::Anything),
+            claim("Up", ClaimOverOwned::Apps(vec!["mpv".to_owned()])),
+        ];
+        let minute = Duration::from_secs(60);
+        (tv.keyboard().claim_keys(claims.clone(), minute).await).unwrap();
+        let listed = other.list_claimed_keys().await.unwrap();
+        assert!(listed.iter().all(|c| !c.own));
+        assert_eq!(
+            listed.into_iter().map(|c| c.claim).collect::<Vec<_>>(),
+            claims
+        );
+
+        // The terminal has the focus: the arrow is its own.
+        assert!(!fake.press_key("Up").unwrap());
+        // Another client's press takes the same way as the remote's.
+        other.keyboard().key_down("Menu".to_owned()).await.unwrap();
+        let event = |key: &str, pressed| ClaimedKey {
+            key: key.to_owned(),
+            pressed,
+        };
+        let down = soon("the press", keys.recv()).await.unwrap();
+        assert_eq!(down, event("Menu", true));
+
+        // The link goes with the key held: it counts as up, and the claims are gone.
+        fake.drop_connection();
+        let up = soon("the release", keys.recv()).await.unwrap();
+        assert_eq!(up, event("Menu", false));
+        until_fake("the claims are gone", || !fake.press_key("Menu").unwrap()).await;
+        assert!(
+            others.try_recv().is_err(),
+            "the other client claimed nothing"
+        );
+    });
+}
+
+#[test]
+fn claims_end_unless_renewed() {
+    use ww_niri_api::{ClaimOverOwned, KeyClaimOwned};
+
+    let fake = fake();
+    run(async {
+        let tv = connect(&fake).await;
+        let claims = vec![KeyClaimOwned {
+            key: "Menu".to_owned(),
+            over: ClaimOverOwned::Anything,
+        }];
+        let lasts = Duration::from_secs(10);
+        for _ in 0..2 {
+            (tv.keyboard().claim_keys(claims.clone(), lasts).await).unwrap();
+            fake.advance(Duration::from_secs(9));
+            assert!(fake.press_key("Menu").unwrap());
+        }
+        fake.advance(Duration::from_secs(1));
+        assert!(!fake.press_key("Menu").unwrap());
+        let too_long = Duration::from_secs(61);
+        assert!(tv.keyboard().claim_keys(claims, too_long).await.is_err());
     });
 }
