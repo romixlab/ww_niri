@@ -241,11 +241,16 @@ impl wire_weaver_server::Backend for Server {
         self.observe_buf = buf;
     }
 
-    /// The link went: the client's overlay items lift, and nothing it held down stays down.
+    /// The link went: the client's overlay items lift, the keys it claimed go to the windows
+    /// again, and nothing it held down stays down.
     async fn end(&mut self) {
         debug!("ww: link to {} is down", self.peer);
         let holder = self.holder;
-        let _ = call(&self.run, move |host| host.overlay_lift_owned_by(holder)).await;
+        let _ = call(&self.run, move |host| {
+            host.key_claims().drop_owned_by(holder);
+            host.overlay_lift_owned_by(holder);
+        })
+        .await;
         if let Err(err) = self.input.release_all().await {
             warn!("ww: error releasing what {} held: {err:?}", self.peer);
         }

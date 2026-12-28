@@ -61,7 +61,8 @@ On each link, and after a `Resync` event, the client lists everything again and 
   - pointer moves and wheel turns add up;
   - a volume or mute replaces the one before;
   - seeks add up, and a position replaces them;
-  - a put of an overlay item replaces the one before of the same key.
+  - a put of an overlay item replaces the one before of the same key;
+  - key claims replace those before.
 - So a fast UI never floods the link, and the rate follows the round trip. Clicks, keys and text keep their order.
 - A button or key held with `press` or `key_down` is renewed every third of the hold limit until released. `Config::hold_limit` sets it, 3 s by default.
 - `tv.overlay().put(key, item)` puts up an item on the TV's overlay layer (docs/ww/Overlay.md): a blurred cover over a window or slot, a text, a clock, a notice, a progress or a meter, over a backdrop of blur, dim and a colour or image fill, at a place and priority, for its `lasts`. The item belongs to the connection: it lifts when the link goes, also on a reconnect, so a client puts it up again while it should stay. `lift(key)` lifts it; `dismiss(id)` lifts anyone's dismissible item.
@@ -69,6 +70,7 @@ On each link, and after a `Resync` event, the client lists everything again and 
 - `Tv::overlay_ended` tells of every item that lifts on the TV, whoever owns it, with its id, the key of this client's own, and why: `Deadline`, `Lifted`, `Dismissed`, `TargetGone` or `Disconnected`. This client's items when its link goes come as `Disconnected`, made by the client itself.
 - `Tv::overlay_shown` tells when one of this client's items put with `report_shown` reached the TV's screen: the presentation time of the first frame that drew it, on the TV's monotonic clock.
 - `tv.overlay().show_only(filter)` draws only the items of the bands, keys or ids the filter names, every client's; `None` draws all. Latest-wins.
+- `tv.keyboard().claim_keys(claims, lasts)` asks for keys pressed on the TV (docs/ww/Keys.md): `Tv::claimed_keys` tells each press and release, and the focused window does not get them. The claims end after `lasts`, at most a minute, and with the connection: renew them every few seconds, and again once `watch_state` says connected.
 - `tv.window(id).hide()` keeps the window running off screen: niri never draws or focuses it until `show`, which brings it back on the active workspace. A hidden window is a lasting state, not a lease: it stays hidden when the link goes.
 - `Tv::release_all` lets go of everything when the app goes to the background. A phone that vanishes leaves nothing held past the hold limit.
 

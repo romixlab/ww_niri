@@ -53,6 +53,9 @@ pub trait WwHost: 'static {
     fn overlay_set_show_only(&mut self, filter: Option<ShowOnlyOwned>);
     fn overlay_show_only(&mut self) -> Option<ShowOnlyOwned>;
 
+    /// The keys the connections claimed.
+    fn key_claims(&mut self) -> &mut super::keys::Claims;
+
     /// What every connection shares.
     fn services(&mut self) -> Rc<super::Services>;
 
@@ -330,6 +333,10 @@ mod niri_state {
 
         fn overlay_show_only(&mut self) -> Option<ShowOnlyOwned> {
             self.ww_overlay_show_only()
+        }
+
+        fn key_claims(&mut self) -> &mut crate::ww::keys::Claims {
+            &mut self.niri.ww.key_claims
         }
 
         fn services(&mut self) -> std::rc::Rc<crate::ww::Services> {

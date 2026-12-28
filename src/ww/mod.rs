@@ -31,6 +31,7 @@ mod host;
 mod hub;
 pub(crate) mod input;
 mod interfaces;
+pub(crate) mod keys;
 mod mounts;
 pub(crate) mod overlay;
 mod players;
@@ -70,6 +71,8 @@ pub struct WwServer {
     pub outputs_seen: host::OutputsSeen,
     /// Layouts to switch to, one per layout marker injected and not yet read.
     pub layout_switches: std::collections::VecDeque<u32>,
+    /// The keys the connections claimed.
+    pub key_claims: keys::Claims,
     /// The overlay's items, and who owns each.
     pub overlay: overlay::Overlay,
     /// Wakes at the next end, countdown second or clock minute of the items.
@@ -180,6 +183,7 @@ impl WwServer {
             layout_switches: std::collections::VecDeque::new(),
             pointer_seen: None,
             outputs_seen: host::OutputsSeen::default(),
+            key_claims: keys::Claims::default(),
             overlay: overlay::Overlay::default(),
             overlay_timer: None,
             overlay_render: Default::default(),

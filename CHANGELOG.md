@@ -4,6 +4,14 @@ Changes of ww_niri on top of upstream niri. Upstream's own changes are in its re
 
 ## [Unreleased]
 
+### Added
+
+- `input.keyboard.claim_keys` sends chosen keys to a client, not the focused window; wire w1.1 (P2618#28dec-1347c).
+- `ww_niri_client`: `keyboard().claim_keys`, `Tv::claimed_keys` and `Tv::list_claimed_keys`; `ww_niri_fake`: `FakeTv::press_key` (P2618#28dec-1347c).
+- `wwn claim-keys` prints claimed keys as they are pressed; `wwn claims` lists every client's claims (P2618#28dec-1347c).
+- docs/ww/Keys.md: a window rule for a list over a full-screen player, and keys to claim (P2618#28dec-1347c).
+- `ww_niri_api`: API snapshots, and a test that checks each change against them (P2618#28dec-1347c).
+
 ## [26.25.0] - 2026-12-27
 
 ### Changed

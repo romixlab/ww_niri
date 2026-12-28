@@ -1021,6 +1021,46 @@ impl Server {
         RpcResult::Ready(self.input.key_up(&key).await.map_err(Into::into))
     }
 
+    /// Replaces this connection's claims, after checking them.
+    async fn input_keyboard_claim_keys(
+        &mut self,
+        _cx: &mut Context<'_, impl EventOut>,
+        claims: Vec<ww_niri_api::KeyClaimOwned>,
+        lasts: exact_units::Millis<u32>,
+    ) -> RpcResult<InputRes<'_>> {
+        let checked = ww_niri_api::KeyClaimOwned::check_all(&claims, lasts)
+            .and_then(|lasts| Ok((super::keys::resolve(claims)?, lasts)));
+        let (claims, lasts) = match checked {
+            Ok(checked) => checked,
+            Err(err) => return RpcResult::Ready(Err(err.into())),
+        };
+        // Renewed every few seconds: not for the info log.
+        debug!("ww: {} claims {} keys", self.peer, claims.len());
+        let owner = self.holder;
+        let now = std::time::Instant::now();
+        match call(&self.run, move |host| {
+            host.key_claims().set(owner, claims, now + lasts, now);
+        })
+        .await
+        {
+            Some(()) => RpcResult::Ready(Ok(())),
+            None => Unimplemented.into(),
+        }
+    }
+
+    /// Every connection's claims, with `own` set on this connection's.
+    async fn input_keyboard_claimed_keys(
+        &mut self,
+        _cx: &mut Context<'_, impl EventOut>,
+    ) -> RpcResult<Vec<ww_niri_api::KeyClaimInfoOwned>> {
+        let owner = self.holder;
+        let now = std::time::Instant::now();
+        match call(&self.run, move |host| host.key_claims().list(owner, now)).await {
+            Some(claims) => RpcResult::Ready(claims),
+            None => Unimplemented.into(),
+        }
+    }
+
     fn valid_indices_root_ext(&mut self) -> ValidIndices<'_> {
         self.ext_valid = self.ext.indices();
         ValidIndices::List(RefVec::Slice {

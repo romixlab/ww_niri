@@ -1,7 +1,7 @@
 //! The model task: follows the connection, and on each link lists the TV, opens the observers and
 //! the `events` stream, and publishes a [Snapshot] after every change.
 
-use std::collections::{BTreeMap, HashMap};
+use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::future::Future;
 use std::pin::Pin;
 use std::sync::{Arc, Mutex};
@@ -31,6 +31,8 @@ const SLOTS_MAX: usize = 32;
 /// Ended and shown overlay items kept for a slow [Tv::overlay_ended](crate::Tv::overlay_ended)
 /// or [Tv::overlay_shown](crate::Tv::overlay_shown) reader.
 const OVERLAY_ENDED_MAX: usize = 64;
+/// Claimed keys kept for a slow [Tv::claimed_keys](crate::Tv::claimed_keys) reader.
+const CLAIMED_KEYS_MAX: usize = 64;
 
 /// An overlay item that lifted on the TV, from [Tv::overlay_ended](crate::Tv::overlay_ended).
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -52,6 +54,15 @@ pub struct OverlayShown {
     pub at: Micros<u64>,
 }
 
+/// A key this client claimed went down or came up on the TV, from
+/// [Tv::claimed_keys](crate::Tv::claimed_keys).
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct ClaimedKey {
+    /// The key's name as claimed.
+    pub key: String,
+    pub pressed: bool,
+}
+
 /// What the [Tv](crate::Tv) handles read, and the model task writes.
 pub(crate) struct Shared {
     pub(crate) snapshot: watch::Sender<Arc<Snapshot>>,
@@ -59,6 +70,9 @@ pub(crate) struct Shared {
     pub(crate) on_change: Option<OnChange>,
     pub(crate) overlay_ended: broadcast::Sender<OverlayEnded>,
     pub(crate) overlay_shown: broadcast::Sender<OverlayShown>,
+    pub(crate) claimed_keys: broadcast::Sender<ClaimedKey>,
+    /// The claimed keys held down.
+    keys_down: Mutex<BTreeSet<String>>,
     /// This client's overlay items, by id, with their keys, as far as it knows.
     own_items: Mutex<BTreeMap<ItemId, String>>,
 }
@@ -75,6 +89,8 @@ impl Shared {
             on_change,
             overlay_ended: broadcast::channel(OVERLAY_ENDED_MAX).0,
             overlay_shown: broadcast::channel(OVERLAY_ENDED_MAX).0,
+            claimed_keys: broadcast::channel(CLAIMED_KEYS_MAX).0,
+            keys_down: Mutex::new(BTreeSet::new()),
             own_items: Mutex::new(BTreeMap::new()),
         }
     }
@@ -103,8 +119,47 @@ impl Shared {
         drop(self.overlay_shown.send(OverlayShown { id, key, at }));
     }
 
-    /// The link went: the TV lifted this client's items.
+    /// The set stays whole whatever panics: every change is one insert, remove or take.
+    fn keys_down(&self) -> std::sync::MutexGuard<'_, BTreeSet<String>> {
+        self.keys_down
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+    }
+
+    fn claimed_key(&self, key: String, pressed: bool) {
+        if pressed {
+            self.keys_down().insert(key.clone());
+        } else {
+            self.keys_down().remove(&key);
+        }
+        // Nobody listens: dropped.
+        drop(self.claimed_keys.send(ClaimedKey { key, pressed }));
+    }
+
+    /// An event that goes to its readers and changes no snapshot.
+    fn passed_on(&self, event: EventOwned) {
+        match event {
+            EventOwned::OverlayEnded { id, why } => self.overlay_ended(id, why),
+            EventOwned::OverlayShown { id, at } => self.overlay_shown(id, at),
+            EventOwned::ClaimedKey { key, pressed } => self.claimed_key(key, pressed),
+            _ => {}
+        }
+    }
+
+    /// No release comes any more for the claimed keys held down: they count as up.
+    fn keys_lost(&self) {
+        let keys = std::mem::take(&mut *self.keys_down());
+        for key in keys {
+            drop(self.claimed_keys.send(ClaimedKey {
+                key,
+                pressed: false,
+            }));
+        }
+    }
+
+    /// The link went: the TV lifted this client's items and let go of its claims.
     fn items_lost(&self) {
+        self.keys_lost();
         let items = std::mem::take(&mut *self.own_items());
         for (id, key) in items {
             drop(self.overlay_ended.send(OverlayEnded {
@@ -388,9 +443,10 @@ impl Session<'_> {
             EventOwned::Resync => return Err(End::Resync),
             // The slots' observers follow their phases.
             EventOwned::BrowserStarted(_) | EventOwned::BrowserStopped { .. } => {}
-            // Overlay items belong to the connection that put them up, not to the snapshot.
-            EventOwned::OverlayEnded { id, why } => self.shared.overlay_ended(id, why),
-            EventOwned::OverlayShown { id, at } => self.shared.overlay_shown(id, at),
+            // Overlay items and key claims belong to a connection, not to the snapshot.
+            event @ (EventOwned::OverlayEnded { .. }
+            | EventOwned::OverlayShown { .. }
+            | EventOwned::ClaimedKey { .. }) => self.shared.passed_on(event),
             EventOwned::Unknown(_) => {}
         }
         Ok(())
@@ -478,7 +534,9 @@ pub(crate) async fn run(client: NiriClient, shared: Arc<Shared>, mut stop: watch
     loop {
         tokio::select! {
             end = async { running.as_mut().expect("guarded by is_some").await }, if running.is_some() => {
-                // The session ended by itself; list again while the link stays.
+                // The session ended by itself; list again while the link stays. A release may
+                // be among the events it missed.
+                shared.keys_lost();
                 let delay = match end {
                     End::Resync => Duration::ZERO,
                     End::Failed(e) => {

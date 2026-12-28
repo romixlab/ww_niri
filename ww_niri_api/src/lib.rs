@@ -347,6 +347,103 @@ pub trait Keyboard {
     /// `BadArgument`). Media and remote keys are keysyms too: `XF86AudioPlay`, `XF86Back`.
     fn key_down(key: &'i str, hold: Option<Millis<u16>>) -> Result<(), InputError<'i>>;
     fn key_up(key: &'i str) -> Result<(), InputError<'i>>;
+
+    /// Asks for keys pressed on the TV: each press and release of a claimed key comes to this
+    /// connection as [Event::ClaimedKey] and not to the focused window, whoever pressed it, a
+    /// remote, a keyboard or [Keyboard::press_keys]. The claims replace this connection's
+    /// earlier ones; none lets go of all. They end after `lasts`, up to [CLAIMS_LAST_MAX], unless
+    /// a call renews them, so a client that hangs loses them.
+    ///
+    /// Of several connections that claim a key, the one that came last gets it; a renewal keeps
+    /// its place. A key goes to the window as before when its claims end, when the claimer's
+    /// connection ends, while it has no [WwNiri::events] stream open, and while it is too far
+    /// behind to take the event. A claim
+    /// acts only on a key pressed without Ctrl, Shift, Alt or Super, never on the lock screen or
+    /// in niri's own dialogs, and before niri's configured binds.
+    ///
+    /// `UnknownKey` for a name that is no keysym; `BadArgument` for claims past the limits, a
+    /// modifier, or a key niri keeps for itself (switching the VT, power off).
+    #[since = "w1.1"]
+    fn claim_keys(
+        claims: RefVec<'i, KeyClaim<'i>>,
+        lasts: Millis<u32>,
+    ) -> Result<(), InputError<'i>>;
+
+    /// Every connection's claims, those that get a key first at the front.
+    #[effect(read)]
+    #[since = "w1.1"]
+    fn claimed_keys() -> RefVec<'i, KeyClaimInfo<'i>>;
+}
+
+/// A key asked for with [Keyboard::claim_keys].
+#[derive_shrink_wrap(owned(feature = "std"), derive(Clone, Debug, PartialEq, Eq))]
+pub struct KeyClaim<'i> {
+    /// An xkb keysym name: `Up`, `Return`, `XF86Back`, `5`.
+    pub key: &'i str,
+    pub over: ClaimOver<'i>,
+}
+
+/// What has the keyboard focus while a [KeyClaim] acts.
+#[derive_shrink_wrap(owned(feature = "std"), derive(Clone, Debug, PartialEq, Eq), ww_repr = unib32)]
+pub enum ClaimOver<'i> {
+    /// Anything: for a key no app needs.
+    Anything,
+    /// A window with one of these app ids, or nothing: other apps keep the key.
+    Apps(RefVec<'i, &'i str>),
+}
+
+/// A claim as [Keyboard::claimed_keys] shows it.
+#[derive_shrink_wrap(owned(feature = "std"), derive(Clone, Debug, PartialEq, Eq))]
+pub struct KeyClaimInfo<'i> {
+    pub claim: KeyClaim<'i>,
+    /// This connection made it.
+    pub own: bool,
+}
+
+/// Longest `lasts` of [Keyboard::claim_keys].
+pub const CLAIMS_LAST_MAX: core::time::Duration = core::time::Duration::from_secs(60);
+/// Most claims of one connection.
+pub const KEY_CLAIMS_MAX: usize = 64;
+/// Most app ids in a [ClaimOver::Apps].
+pub const CLAIM_APPS_MAX: usize = 16;
+/// Longest key name or app id of a [KeyClaim], in bytes.
+pub const CLAIM_NAME_LEN_MAX: usize = 128;
+
+#[cfg(feature = "std")]
+impl KeyClaimOwned {
+    /// Checks a connection's claims against the limits; answers how long they last. Whether a
+    /// name is a key is the compositor's to say.
+    ///
+    /// # Errors
+    ///
+    /// `BadArgument` for a `lasts` of 0 or past [CLAIMS_LAST_MAX], more than [KEY_CLAIMS_MAX]
+    /// claims, an empty or long name, no app id or more than [CLAIM_APPS_MAX], or a [ClaimOver]
+    /// this side does not know.
+    pub fn check_all(
+        claims: &[Self],
+        lasts: Millis<u32>,
+    ) -> Result<core::time::Duration, InputErrorOwned> {
+        let lasts = core::time::Duration::from_millis(u64::from(lasts.get()));
+        let name_ok = |name: &String| !name.is_empty() && name.len() <= CLAIM_NAME_LEN_MAX;
+        let ok = !lasts.is_zero()
+            && lasts <= CLAIMS_LAST_MAX
+            && claims.len() <= KEY_CLAIMS_MAX
+            && claims.iter().all(|claim| {
+                name_ok(&claim.key)
+                    && match &claim.over {
+                        ClaimOverOwned::Anything => true,
+                        ClaimOverOwned::Apps(apps) => {
+                            (1..=CLAIM_APPS_MAX).contains(&apps.len()) && apps.iter().all(name_ok)
+                        }
+                        ClaimOverOwned::Unknown(_) => false,
+                    }
+            });
+        if ok {
+            Ok(lasts)
+        } else {
+            Err(InputErrorOwned::BadArgument)
+        }
+    }
 }
 
 /// The card of a cover, centred on its surface, line by line from the top.
@@ -867,6 +964,14 @@ pub enum Event<'i> {
         id: ItemId,
         /// When the frame reached the screen, on the compositor's `CLOCK_MONOTONIC`.
         at: Micros<u64>,
+    },
+    /// A key this connection claimed with [Keyboard::claim_keys] went down or came up; only the
+    /// claimer hears it. A held key does not repeat.
+    #[since = "w1.1"]
+    ClaimedKey {
+        /// The key's name as claimed.
+        key: &'i str,
+        pressed: bool,
     },
 }
 
