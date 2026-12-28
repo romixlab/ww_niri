@@ -4,6 +4,8 @@ Changes of ww_niri on top of upstream niri. Upstream's own changes are in its re
 
 ## [Unreleased]
 
+## [26.26.0] - 2026-12-28
+
 ### Added
 
 - `input.keyboard.claim_keys` sends chosen keys to a client, not the focused window; wire w1.1 (P2618#28dec-1347c).
