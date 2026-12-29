@@ -67,6 +67,7 @@ impl Model {
 
     fn move_pointer(&mut self, to: (i32, i32)) {
         if self.pointer != to {
+            self.set_lit(true);
             self.pointer = to;
             self.mark(Mark::Pointer);
         }

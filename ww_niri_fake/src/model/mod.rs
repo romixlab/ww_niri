@@ -6,7 +6,7 @@ use std::collections::{BTreeMap, VecDeque};
 
 use exact_units::Fixed;
 use ww_niri_api::{
-    BrowserErrorOwned, BrowserPhase, BrowserSlot, BrowserStateOwned, Button, EventOwned,
+    BrowserErrorOwned, BrowserPhase, BrowserSlot, BrowserStateOwned, Button, EventOwned, Light,
     MediaErrorOwned, Modifiers, OutputOwned, PlaybackStateOwned, PlaybackStatus, PlayerId,
     PlayerInfoOwned, PlayerSourceOwned, StopReason, WindowError, WindowId, WindowOwned,
     WorkspaceId,
@@ -39,6 +39,12 @@ const PAGE_MEDIA_LENGTH_US: u64 = 300_000_000;
 const START_WORKSPACE: u64 = 1;
 const BROWSER_WORKSPACE: u64 = 10;
 
+/// niri lights the outputs when it starts.
+const LIGHT_AT_START: Light = Light {
+    lit: true,
+    since_start: true,
+};
+
 /// An observed property whose value changed.
 #[derive(Copy, Clone, Debug, PartialEq, Eq)]
 pub(crate) enum Mark {
@@ -49,6 +55,7 @@ pub(crate) enum Mark {
     Audio,
     Pointer,
     ShowOnly,
+    Light,
 }
 
 /// What the connection sends: an event of the `events` stream, or an observed change.
@@ -288,6 +295,8 @@ pub(crate) struct Model {
     pages_play: bool,
     /// The TV's screen is on the HDMI port; without it niri lists no output.
     screen_connected: bool,
+    /// Whether the outputs are lit.
+    light: Light,
 }
 
 impl Model {
@@ -330,6 +339,7 @@ impl Model {
             start_delay_us: setup.start_delay_us,
             pages_play: setup.pages_play,
             screen_connected: true,
+            light: LIGHT_AT_START,
         };
         let half = Rect {
             x: 0,
@@ -552,6 +562,27 @@ impl Model {
 
     pub(crate) fn windows(&self) -> Vec<WindowOwned> {
         self.windows.iter().map(|w| self.window_owned(w)).collect()
+    }
+
+    pub(crate) fn light(&self) -> Light {
+        self.light
+    }
+
+    /// Lights the outputs or makes them dark, as a client or niri's own actions do.
+    pub(crate) fn set_lit(&mut self, lit: bool) {
+        if self.light.lit != lit {
+            self.light = Light {
+                lit,
+                since_start: false,
+            };
+            self.mark(Mark::Light);
+        }
+    }
+
+    /// The compositor started again.
+    pub(crate) fn light_restarted(&mut self) {
+        self.light = LIGHT_AT_START;
+        self.mark(Mark::Light);
     }
 
     /// The screen came on the HDMI port, or went (TV off or unplugged): the output list changes,

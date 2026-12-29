@@ -102,6 +102,10 @@ impl Model {
 
     /// `key` goes down; whether a claimer took it.
     pub(super) fn key_goes_down(&mut self, key: &str) -> bool {
+        // As on a box that binds its power key.
+        if !keys::is_same(key, "XF86PowerOff") {
+            self.set_lit(true);
+        }
         if self
             .held_keys
             .iter()

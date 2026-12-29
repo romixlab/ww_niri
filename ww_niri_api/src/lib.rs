@@ -79,6 +79,20 @@ pub trait Windows {
 #[effect(read)]
 pub trait Outputs {
     fn list() -> RefVec<'i, Output<'i>>;
+
+    /// Whether the outputs are lit: they go dark together by [Outputs::set_lit] or niri's
+    /// `power-off-monitors`, stay in [Outputs::list], and nothing is drawn meanwhile. Observers
+    /// hear every change, whoever made it.
+    ///
+    /// Any key, click, touch or pointer movement lights dark outputs, as `power-on-monitors`
+    /// does. Only a power key with a bind of its own does not: that bind decides.
+    #[since = "w1.2"]
+    property!(ro+observe light: Light);
+
+    /// Lights every output, or makes them dark. Outputs already so stay as they are.
+    #[effect(edit)]
+    #[since = "w1.2"]
+    fn set_lit(lit: bool);
 }
 
 #[ww_trait]
@@ -240,6 +254,19 @@ pub struct Output<'i> {
     pub refresh: Fixed<Hertz, Milli, u32>,
     pub scale: Fixed<Ratio, Centi, u16>,
     pub focused: bool,
+}
+
+/// Whether the outputs are lit, from [Outputs::light].
+#[derive_shrink_wrap(
+    borrowed,
+    owned(feature = "std"),
+    derive(Copy, Clone, Debug, PartialEq, Eq)
+)]
+pub struct Light {
+    pub lit: bool,
+    /// Nobody switched them since the compositor started: it lights them at its start, so a client
+    /// that had them dark can tell a restart from a person who lit them.
+    pub since_start: bool,
 }
 
 #[ww_trait]

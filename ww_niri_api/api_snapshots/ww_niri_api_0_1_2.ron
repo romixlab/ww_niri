@@ -1,0 +1,1402 @@
+// ww_niri_api 0.1.2 traits and types, saved by `ww api save`.
+// Do not edit, bump the crate version and save a new snapshot instead.
+// shrink_wrap sha256: 934962d1f0d822a2ec8c500752fe14451fa74cbb6ae06c722a9438f3d26ff710
+(magic: 2837124336, ww_self_version: (major: 0, minor: 18, patch: 0), root: (docs: [
+    "WireWeaver control API of ww_niri, a niri fork for a TV box: windows and outputs, launching",
+    "apps, browser slots, media players (MPRIS), audio, and pointer and keyboard input, with changes",
+    "pushed to the client.",
+    "",
+    "The server lives in ww_niri (`src/ww/`) and is reached over WebSocket at `ws://HOST:7590/ww`.",
+    "Clients generate theirs with `ww_codegen!(ww_niri_api::WwNiri for ..., client = \"std_client\")`.",
+], crate_idx: 0, trait_name: "ww_niri_api", items: [
+    (id: 0, kind: Trait(trait_idx: 0, omitted: None), multiplicity: Flat, since: None, ident: "Apps", docs: [], optional: None, meta: None, identity: None),
+    (id: 1, kind: Trait(trait_idx: 1, omitted: None), multiplicity: Flat, since: None, ident: "Audio", docs: [], optional: None, meta: None, identity: None),
+    (id: 2, kind: Trait(trait_idx: 2, omitted: None), multiplicity: Flat, since: None, ident: "Browser", docs: [], optional: None, meta: None, identity: None),
+    (id: 3, kind: Trait(trait_idx: 3, omitted: None), multiplicity: Flat, since: None, ident: "Input", docs: [], optional: None, meta: None, identity: None),
+    (id: 4, kind: Trait(trait_idx: 4, omitted: None), multiplicity: Flat, since: None, ident: "Keyboard", docs: [], optional: None, meta: None, identity: None),
+    (id: 5, kind: Trait(trait_idx: 5, omitted: None), multiplicity: Flat, since: None, ident: "Media", docs: [], optional: None, meta: None, identity: None),
+    (id: 6, kind: Trait(trait_idx: 6, omitted: None), multiplicity: Flat, since: None, ident: "Outputs", docs: [], optional: None, meta: None, identity: None),
+    (id: 7, kind: Trait(trait_idx: 7, omitted: None), multiplicity: Flat, since: None, ident: "Overlay", docs: [], optional: None, meta: None, identity: None),
+    (id: 8, kind: Trait(trait_idx: 8, omitted: None), multiplicity: Flat, since: None, ident: "Playback", docs: [], optional: None, meta: None, identity: None),
+    (id: 9, kind: Trait(trait_idx: 9, omitted: None), multiplicity: Flat, since: None, ident: "Player", docs: [], optional: None, meta: None, identity: None),
+    (id: 10, kind: Trait(trait_idx: 10, omitted: None), multiplicity: Flat, since: None, ident: "Pointer", docs: [], optional: None, meta: None, identity: None),
+    (id: 11, kind: Trait(trait_idx: 11, omitted: None), multiplicity: Flat, since: None, ident: "Windows", docs: [], optional: None, meta: None, identity: None),
+    (id: 12, kind: Trait(trait_idx: 12, omitted: None), multiplicity: Flat, since: None, ident: "WwNiri", docs: [], optional: None, meta: None, identity: None),
+], compact_id: None, meta: None), types: [
+    InLine(ty: Struct((size: Unsized, crate_idx: 0, docs: [], ident: "Launched", generics: [], fields: Named([
+        (ident: Some("pid"), default: None, since: None, ty: NumericAny(Base(U32)), docs: [], slot: None, series_opaque: false),
+    ]), sparse: false, path: None, instance_of: None, extra: None)), crate_idx: 0),
+    InLine(ty: Enum((size: Unsized, repr: UNib32, crate_idx: 0, docs: [], ident: "LaunchError", generics: [], variants: [
+        (docs: [], ident: "EmptyArgv", fields: Unit, discriminant: 0, since: None),
+        (docs: [], ident: "Spawn", fields: Unnamed([
+            (ident: None, default: None, since: None, ty: String, docs: [], slot: None, series_opaque: false),
+        ]), discriminant: 1, since: None),
+    ], path: None, instance_of: None, future_version: Some(Variant(ident: "Unknown", bits: None)))), crate_idx: 0),
+    SkippedFullVersion(crate_idx: 1, type_name: "Fixed", signature: [
+        223,
+        197,
+        254,
+        246,
+        200,
+        72,
+        219,
+        255,
+        57,
+        191,
+        136,
+        69,
+        91,
+        13,
+        152,
+        171,
+    ]),
+    SkippedFullVersion(crate_idx: 1, type_name: "units::Ratio", signature: [
+        26,
+        125,
+        7,
+        82,
+        137,
+        70,
+        127,
+        179,
+        44,
+        139,
+        31,
+        223,
+        71,
+        67,
+        209,
+        199,
+    ]),
+    SkippedFullVersion(crate_idx: 1, type_name: "prefix::Centi", signature: [
+        27,
+        70,
+        56,
+        179,
+        8,
+        224,
+        43,
+        25,
+        178,
+        204,
+        208,
+        189,
+        231,
+        64,
+        160,
+        19,
+    ]),
+    SkippedFullVersion(crate_idx: 1, type_name: "Range", signature: [
+        162,
+        33,
+        227,
+        142,
+        147,
+        68,
+        247,
+        45,
+        47,
+        220,
+        127,
+        206,
+        143,
+        93,
+        225,
+        14,
+    ]),
+    InLine(ty: Struct((size: Unsized, crate_idx: 0, docs: [], ident: "Sink", generics: [], fields: Named([
+        (ident: Some("name"), default: None, since: None, ty: String, docs: [], slot: None, series_opaque: false),
+        (ident: Some("description"), default: None, since: None, ty: String, docs: [], slot: None, series_opaque: false),
+    ]), sparse: false, path: None, instance_of: None, extra: None)), crate_idx: 0),
+    InLine(ty: Enum((size: Unsized, repr: UNib32, crate_idx: 0, docs: [], ident: "BrowserError", generics: [], variants: [
+        (docs: [], ident: "NotRunning", fields: Unit, discriminant: 0, since: None),
+        (docs: [], ident: "AlreadyRunning", fields: Unit, discriminant: 1, since: None),
+        (docs: [], ident: "UrlNotHttp", fields: Unit, discriminant: 2, since: None),
+        (docs: [], ident: "Spawn", fields: Unnamed([
+            (ident: None, default: None, since: None, ty: String, docs: [], slot: None, series_opaque: false),
+        ]), discriminant: 3, since: None),
+        (docs: [
+            "The remote-control protocol answered with an error.",
+        ], ident: "Bidi", fields: Unnamed([
+            (ident: None, default: None, since: None, ty: String, docs: [], slot: None, series_opaque: false),
+        ]), discriminant: 4, since: None),
+        (docs: [], ident: "NoWindow", fields: Unit, discriminant: 5, since: None),
+    ], path: None, instance_of: None, future_version: Some(Variant(ident: "Unknown", bits: None)))), crate_idx: 0),
+    InLine(ty: Struct((size: Unsized, crate_idx: 0, docs: [
+        "An eased move, for [Windows::show].",
+    ], ident: "Transition", generics: [], fields: Named([
+        (ident: Some("duration"), default: None, since: None, ty: Instance(type_idx: 2, args: [
+            Type(OutOfLine(type_idx: 11)),
+            Type(OutOfLine(type_idx: 12)),
+            Type(NumericAny(Base(U16))),
+            Type(OutOfLine(type_idx: 13)),
+        ]), docs: [], slot: None, series_opaque: false),
+        (ident: Some("curve"), default: None, since: None, ty: OutOfLine(type_idx: 44), docs: [], slot: None, series_opaque: false),
+    ]), sparse: false, path: None, instance_of: None, extra: None)), crate_idx: 0),
+    InLine(ty: Struct((size: Unsized, crate_idx: 0, docs: [], ident: "BrowserState", generics: [], fields: Named([
+        (ident: Some("phase"), default: None, since: None, ty: OutOfLine(type_idx: 45), docs: [], slot: None, series_opaque: false),
+        (ident: Some("url"), default: None, since: None, ty: Option(some_ty: String), docs: [
+            "The tab\'s current URL.",
+        ], slot: None, series_opaque: false),
+        (ident: Some("title"), default: None, since: None, ty: Option(some_ty: String), docs: [
+            "The window title.",
+        ], slot: None, series_opaque: false),
+        (ident: Some("window"), default: None, since: None, ty: Option(some_ty: OutOfLine(type_idx: 37)), docs: [], slot: None, series_opaque: false),
+        (ident: Some("player"), default: None, since: None, ty: Option(some_ty: OutOfLine(type_idx: 46)), docs: [
+            "The slot\'s MPRIS player, while its page plays media.",
+        ], slot: None, series_opaque: false),
+        (ident: Some("owner"), default: None, since: None, ty: Option(some_ty: String), docs: [
+            "The person the slot belongs to, from `owner` of its `browser` line in ww.kdl: their",
+            "sign-ins live in its profile.",
+        ], slot: None, series_opaque: false),
+    ]), sparse: false, path: None, instance_of: None, extra: None)), crate_idx: 0),
+    InLine(ty: Enum((size: Unsized, repr: UNib32, crate_idx: 0, docs: [], ident: "InputError", generics: [], variants: [
+        (docs: [], ident: "NoSuchWindow", fields: Unit, discriminant: 0, since: None),
+        (docs: [
+            "The window is not on screen: another workspace, scrolled out, or the overview is open.",
+        ], ident: "WindowNotVisible", fields: Unit, discriminant: 1, since: None),
+        (docs: [
+            "The point is on no output.",
+        ], ident: "OffScreen", fields: Unit, discriminant: 2, since: None),
+        (docs: [
+            "Not a keysym name, or no key of the keymap makes it.",
+        ], ident: "UnknownKey", fields: Unnamed([
+            (ident: None, default: None, since: None, ty: String, docs: [], slot: None, series_opaque: false),
+        ]), discriminant: 3, since: None),
+        (docs: [
+            "A character on no key of any layout of the configured keymap, as a Unicode scalar value.",
+        ], ident: "NotTypeable", fields: Unnamed([
+            (ident: None, default: None, since: None, ty: NumericAny(Base(U32)), docs: [], slot: None, series_opaque: false),
+        ]), discriminant: 4, since: None),
+        (docs: [
+            "`button`, `count` or `hold` out of range.",
+        ], ident: "BadArgument", fields: Unit, discriminant: 5, since: None),
+        (docs: [
+            "The input devices can\'t be made or written (no access to /dev/uinput).",
+        ], ident: "Unavailable", fields: Unnamed([
+            (ident: None, default: None, since: None, ty: String, docs: [], slot: None, series_opaque: false),
+        ]), discriminant: 6, since: None),
+    ], path: None, instance_of: None, future_version: Some(Variant(ident: "Unknown", bits: None)))), crate_idx: 0),
+    SkippedFullVersion(crate_idx: 1, type_name: "units::Second", signature: [
+        69,
+        174,
+        83,
+        238,
+        109,
+        162,
+        120,
+        76,
+        70,
+        202,
+        150,
+        168,
+        232,
+        22,
+        118,
+        154,
+    ]),
+    SkippedFullVersion(crate_idx: 1, type_name: "prefix::Milli", signature: [
+        217,
+        126,
+        125,
+        246,
+        122,
+        94,
+        47,
+        96,
+        91,
+        89,
+        237,
+        163,
+        1,
+        239,
+        19,
+        77,
+    ]),
+    SkippedFullVersion(crate_idx: 1, type_name: "Unbounded", signature: [
+        231,
+        21,
+        225,
+        237,
+        67,
+        14,
+        89,
+        241,
+        222,
+        63,
+        201,
+        74,
+        234,
+        249,
+        90,
+        148,
+    ]),
+    InLine(ty: Struct((size: Unsized, crate_idx: 0, docs: [
+        "A key asked for with [Keyboard::claim_keys].",
+    ], ident: "KeyClaim", generics: [], fields: Named([
+        (ident: Some("key"), default: None, since: None, ty: String, docs: [
+            "An xkb keysym name: `Up`, `Return`, `XF86Back`, `5`.",
+        ], slot: None, series_opaque: false),
+        (ident: Some("over"), default: None, since: None, ty: OutOfLine(type_idx: 47), docs: [], slot: None, series_opaque: false),
+    ]), sparse: false, path: None, instance_of: None, extra: None)), crate_idx: 0),
+    InLine(ty: Struct((size: Unsized, crate_idx: 0, docs: [
+        "A claim as [Keyboard::claimed_keys] shows it.",
+    ], ident: "KeyClaimInfo", generics: [], fields: Named([
+        (ident: Some("claim"), default: None, since: None, ty: OutOfLine(type_idx: 14), docs: [], slot: None, series_opaque: false),
+        (ident: Some("own"), default: None, since: None, ty: Bool, docs: [
+            "This connection made it.",
+        ], slot: None, series_opaque: false),
+    ]), sparse: false, path: None, instance_of: None, extra: None)), crate_idx: 0),
+    InLine(ty: Struct((size: Unsized, crate_idx: 0, docs: [], ident: "PlayerInfo", generics: [], fields: Named([
+        (ident: Some("id"), default: None, since: None, ty: OutOfLine(type_idx: 46), docs: [], slot: None, series_opaque: false),
+        (ident: Some("identity"), default: None, since: None, ty: String, docs: [
+            "MPRIS `Identity`, like \"Mozilla Firefox\".",
+        ], slot: None, series_opaque: false),
+        (ident: Some("source"), default: None, since: None, ty: OutOfLine(type_idx: 27), docs: [], slot: None, series_opaque: false),
+    ]), sparse: false, path: None, instance_of: None, extra: None)), crate_idx: 0),
+    InLine(ty: Struct((size: Unsized, crate_idx: 0, docs: [], ident: "Output", generics: [], fields: Named([
+        (ident: Some("name"), default: None, since: None, ty: String, docs: [
+            "Connector name, like `HDMI-A-1`.",
+        ], slot: None, series_opaque: false),
+        (ident: Some("make"), default: None, since: None, ty: String, docs: [], slot: None, series_opaque: false),
+        (ident: Some("model"), default: None, since: None, ty: String, docs: [], slot: None, series_opaque: false),
+        (ident: Some("width"), default: None, since: None, ty: Instance(type_idx: 2, args: [
+            Type(OutOfLine(type_idx: 30)),
+            Type(OutOfLine(type_idx: 31)),
+            Type(NumericAny(Base(U16))),
+            Type(OutOfLine(type_idx: 13)),
+        ]), docs: [], slot: None, series_opaque: false),
+        (ident: Some("height"), default: None, since: None, ty: Instance(type_idx: 2, args: [
+            Type(OutOfLine(type_idx: 30)),
+            Type(OutOfLine(type_idx: 31)),
+            Type(NumericAny(Base(U16))),
+            Type(OutOfLine(type_idx: 13)),
+        ]), docs: [], slot: None, series_opaque: false),
+        (ident: Some("refresh"), default: None, since: None, ty: Instance(type_idx: 2, args: [
+            Type(OutOfLine(type_idx: 48)),
+            Type(OutOfLine(type_idx: 12)),
+            Type(NumericAny(Base(U32))),
+            Type(OutOfLine(type_idx: 13)),
+        ]), docs: [], slot: None, series_opaque: false),
+        (ident: Some("scale"), default: None, since: None, ty: Instance(type_idx: 2, args: [
+            Type(OutOfLine(type_idx: 3)),
+            Type(OutOfLine(type_idx: 4)),
+            Type(NumericAny(Base(U16))),
+            Type(OutOfLine(type_idx: 13)),
+        ]), docs: [], slot: None, series_opaque: false),
+        (ident: Some("focused"), default: None, since: None, ty: Bool, docs: [], slot: None, series_opaque: false),
+    ]), sparse: false, path: None, instance_of: None, extra: None)), crate_idx: 0),
+    InLine(ty: Struct((size: Unsized, crate_idx: 0, docs: [
+        "Whether the outputs are lit, from [Outputs::light].",
+    ], ident: "Light", generics: [], fields: Named([
+        (ident: Some("lit"), default: None, since: None, ty: Bool, docs: [], slot: None, series_opaque: false),
+        (ident: Some("since_start"), default: None, since: None, ty: Bool, docs: [
+            "Nobody switched them since the compositor started: it lights them at its start, so a client",
+            "that had them dark can tell a restart from a person who lit them.",
+        ], slot: None, series_opaque: false),
+    ]), sparse: false, path: None, instance_of: None, extra: None)), crate_idx: 0),
+    InLine(ty: Struct((size: Unsized, crate_idx: 0, docs: [
+        "What an overlay item is, where, and for how long.",
+    ], ident: "Item", generics: [], fields: Named([
+        (ident: Some("place"), default: None, since: None, ty: OutOfLine(type_idx: 49), docs: [], slot: None, series_opaque: false),
+        (ident: Some("content"), default: None, since: None, ty: OutOfLine(type_idx: 50), docs: [], slot: None, series_opaque: false),
+        (ident: Some("backdrop"), default: None, since: None, ty: OutOfLine(type_idx: 51), docs: [], slot: None, series_opaque: false),
+        (ident: Some("priority"), default: None, since: None, ty: NumericAny(Base(U8)), docs: [
+            "Higher is drawn on top; equal ones by id, the later on top. By convention 0-63 ambient",
+            "(a clock), 64-127 notices, 128-191 covers, 192-255 status of what plays.",
+        ], slot: None, series_opaque: false),
+        (ident: Some("lasts"), default: None, since: None, ty: Option(some_ty: Instance(type_idx: 2, args: [
+            Type(OutOfLine(type_idx: 11)),
+            Type(OutOfLine(type_idx: 12)),
+            Type(NumericAny(Base(U32))),
+            Type(OutOfLine(type_idx: 13)),
+        ])), docs: [
+            "1 ms to 15 min. `None`: until lifted, dismissed or the connection ends.",
+        ], slot: None, series_opaque: false),
+        (ident: Some("mute"), default: None, since: None, ty: Bool, docs: [
+            "The default sink is muted while the item is up; when the last muting item lifts, the",
+            "sink gets back the mute it had before the first.",
+        ], slot: None, series_opaque: false),
+        (ident: Some("dismissible"), default: None, since: None, ty: Bool, docs: [
+            "Any connection may [Overlay::dismiss] it.",
+        ], slot: None, series_opaque: false),
+        (ident: Some("report_shown"), default: None, since: None, ty: Bool, docs: [
+            "The owner hears [Event::OverlayShown] for the first frame that draws this put.",
+        ], slot: None, series_opaque: false),
+    ]), sparse: false, path: None, instance_of: None, extra: None)), crate_idx: 0),
+    InLine(ty: Struct((size: Unsized, crate_idx: 0, docs: [
+        "An overlay item\'s id: given by its first [Overlay::put], never reused while the compositor",
+        "runs.",
+    ], ident: "ItemId", generics: [], fields: Unnamed([
+        (ident: None, default: None, since: None, ty: NumericAny(Base(U64)), docs: [], slot: None, series_opaque: false),
+    ]), sparse: false, path: None, instance_of: None, extra: None)), crate_idx: 0),
+    InLine(ty: Enum((size: Unsized, repr: UNib32, crate_idx: 0, docs: [], ident: "OverlayError", generics: [], variants: [
+        (docs: [], ident: "NoSuchWindow", fields: Unit, discriminant: 0, since: None),
+        (docs: [
+            "No item of this connection by that key, or none by that id.",
+        ], ident: "NoSuchItem", fields: Unit, discriminant: 1, since: None),
+        (docs: [
+            "[Overlay::dismiss] of an item not put up as dismissible.",
+        ], ident: "NotDismissible", fields: Unit, discriminant: 2, since: None),
+        (docs: [
+            "The connection has [ITEMS_PER_OWNER_MAX] items up, or the layer [ITEMS_MAX].",
+        ], ident: "TooMany", fields: Unit, discriminant: 3, since: None),
+        (docs: [
+            "See [ItemOwned::check] and [ShowOnlyOwned::check].",
+        ], ident: "BadArgument", fields: Unit, discriminant: 4, since: None),
+        (docs: [
+            "A [Fill::Image] the backgrounds folder has no readable PNG image of that name for.",
+        ], ident: "NoSuchImage", fields: Unit, discriminant: 5, since: None),
+    ], path: None, instance_of: None, future_version: Some(Variant(ident: "Unknown", bits: None)))), crate_idx: 0),
+    InLine(ty: Struct((size: Unsized, crate_idx: 0, docs: [
+        "An item as [Overlay::list] shows it.",
+    ], ident: "ItemInfo", generics: [], fields: Named([
+        (ident: Some("id"), default: None, since: None, ty: OutOfLine(type_idx: 20), docs: [], slot: None, series_opaque: false),
+        (ident: Some("key"), default: None, since: None, ty: String, docs: [
+            "The owner\'s key.",
+        ], slot: None, series_opaque: false),
+        (ident: Some("own"), default: None, since: None, ty: Bool, docs: [
+            "This connection owns it.",
+        ], slot: None, series_opaque: false),
+        (ident: Some("hidden"), default: None, since: None, ty: Bool, docs: [
+            "[Overlay::show_only] hides it: it is up, not drawn.",
+        ], slot: None, series_opaque: false),
+        (ident: Some("item"), default: None, since: None, ty: OutOfLine(type_idx: 19), docs: [], slot: None, series_opaque: false),
+    ]), sparse: false, path: None, instance_of: None, extra: None)), crate_idx: 0),
+    InLine(ty: Struct((size: Unsized, crate_idx: 0, docs: [
+        "Which items [Overlay::show_only] draws: those matching any of its parts.",
+    ], ident: "ShowOnly", generics: [], fields: Named([
+        (ident: Some("bands"), default: None, since: None, ty: Vec(OutOfLine(type_idx: 52)), docs: [
+            "Items whose priority is in one of these bands.",
+        ], slot: None, series_opaque: false),
+        (ident: Some("keys"), default: None, since: None, ty: Vec(String), docs: [
+            "Items whose owner\'s key is one of these, whoever the owner is.",
+        ], slot: None, series_opaque: false),
+        (ident: Some("ids"), default: None, since: None, ty: Vec(OutOfLine(type_idx: 20)), docs: [
+            "Items by id.",
+        ], slot: None, series_opaque: false),
+    ]), sparse: false, path: None, instance_of: None, extra: None)), crate_idx: 0),
+    InLine(ty: Struct((size: Unsized, crate_idx: 0, docs: [], ident: "PlaybackState", generics: [], fields: Named([
+        (ident: Some("status"), default: None, since: None, ty: OutOfLine(type_idx: 53), docs: [], slot: None, series_opaque: false),
+        (ident: Some("title"), default: None, since: None, ty: Option(some_ty: String), docs: [], slot: None, series_opaque: false),
+        (ident: Some("artist"), default: None, since: None, ty: Option(some_ty: String), docs: [], slot: None, series_opaque: false),
+        (ident: Some("length"), default: None, since: None, ty: Option(some_ty: Instance(type_idx: 2, args: [
+            Type(OutOfLine(type_idx: 11)),
+            Type(OutOfLine(type_idx: 26)),
+            Type(NumericAny(Base(U64))),
+            Type(OutOfLine(type_idx: 13)),
+        ])), docs: [], slot: None, series_opaque: false),
+        (ident: Some("position"), default: None, since: None, ty: Instance(type_idx: 2, args: [
+            Type(OutOfLine(type_idx: 11)),
+            Type(OutOfLine(type_idx: 26)),
+            Type(NumericAny(Base(U64))),
+            Type(OutOfLine(type_idx: 13)),
+        ]), docs: [
+            "Read when the state is sent; with `rate` the client extrapolates between updates.",
+        ], slot: None, series_opaque: false),
+        (ident: Some("rate"), default: None, since: None, ty: Instance(type_idx: 2, args: [
+            Type(OutOfLine(type_idx: 3)),
+            Type(OutOfLine(type_idx: 12)),
+            Type(NumericAny(Base(U16))),
+            Type(OutOfLine(type_idx: 13)),
+        ]), docs: [], slot: None, series_opaque: false),
+        (ident: Some("can_seek"), default: None, since: None, ty: Bool, docs: [], slot: None, series_opaque: false),
+        (ident: Some("can_pause"), default: None, since: None, ty: Bool, docs: [], slot: None, series_opaque: false),
+    ]), sparse: false, path: None, instance_of: None, extra: None)), crate_idx: 0),
+    InLine(ty: Enum((size: Unsized, repr: UNib32, crate_idx: 0, docs: [], ident: "MediaError", generics: [], variants: [
+        (docs: [
+            "A browser slot whose page plays nothing.",
+        ], ident: "NoPlayer", fields: Unit, discriminant: 0, since: None),
+        (docs: [
+            "The player doesn\'t offer this (MPRIS `CanSeek` and friends).",
+        ], ident: "NotSupported", fields: Unit, discriminant: 1, since: None),
+        (docs: [], ident: "Bus", fields: Unnamed([
+            (ident: None, default: None, since: None, ty: String, docs: [], slot: None, series_opaque: false),
+        ]), discriminant: 2, since: None),
+    ], path: None, instance_of: None, future_version: Some(Variant(ident: "Unknown", bits: None)))), crate_idx: 0),
+    SkippedFullVersion(crate_idx: 1, type_name: "prefix::Micro", signature: [
+        188,
+        125,
+        56,
+        105,
+        148,
+        231,
+        105,
+        152,
+        235,
+        92,
+        194,
+        79,
+        130,
+        234,
+        187,
+        12,
+    ]),
+    InLine(ty: Enum((size: Unsized, repr: UNib32, crate_idx: 0, docs: [], ident: "PlayerSource", generics: [], variants: [
+        (docs: [], ident: "Browser", fields: Unnamed([
+            (ident: None, default: None, since: None, ty: OutOfLine(type_idx: 54), docs: [], slot: None, series_opaque: false),
+        ]), discriminant: 0, since: None),
+        (docs: [
+            "The window of the player\'s process.",
+        ], ident: "Window", fields: Named([
+            (ident: Some("id"), default: None, since: None, ty: OutOfLine(type_idx: 37), docs: [], slot: None, series_opaque: false),
+            (ident: Some("app_id"), default: None, since: None, ty: Option(some_ty: String), docs: [], slot: None, series_opaque: false),
+        ]), discriminant: 1, since: None),
+        (docs: [
+            "No window found for its process.",
+        ], ident: "App", fields: Named([
+            (ident: Some("pid"), default: None, since: None, ty: Option(some_ty: NumericAny(Base(U32))), docs: [], slot: None, series_opaque: false),
+        ]), discriminant: 2, since: None),
+    ], path: None, instance_of: None, future_version: Some(Variant(ident: "Unknown", bits: None)))), crate_idx: 0),
+    InLine(ty: Struct((size: Unsized, crate_idx: 0, docs: [], ident: "PointerPosition", generics: [], fields: Named([
+        (ident: Some("x"), default: None, since: None, ty: Instance(type_idx: 2, args: [
+            Type(OutOfLine(type_idx: 30)),
+            Type(OutOfLine(type_idx: 31)),
+            Type(NumericAny(Base(I32))),
+            Type(OutOfLine(type_idx: 13)),
+        ]), docs: [], slot: None, series_opaque: false),
+        (ident: Some("y"), default: None, since: None, ty: Instance(type_idx: 2, args: [
+            Type(OutOfLine(type_idx: 30)),
+            Type(OutOfLine(type_idx: 31)),
+            Type(NumericAny(Base(I32))),
+            Type(OutOfLine(type_idx: 13)),
+        ]), docs: [], slot: None, series_opaque: false),
+        (ident: Some("window"), default: None, since: None, ty: Option(some_ty: OutOfLine(type_idx: 55)), docs: [
+            "The window under the pointer, and the point in its coordinates.",
+        ], slot: None, series_opaque: false),
+    ]), sparse: false, path: None, instance_of: None, extra: None)), crate_idx: 0),
+    InLine(ty: Enum((size: Unsized, repr: UNib32, crate_idx: 0, docs: [
+        "A point for the pointer.",
+    ], ident: "Point", generics: [], variants: [
+        (docs: [
+            "niri\'s global space: the outputs as laid out.",
+        ], ident: "Global", fields: Named([
+            (ident: Some("x"), default: None, since: None, ty: Instance(type_idx: 2, args: [
+                Type(OutOfLine(type_idx: 30)),
+                Type(OutOfLine(type_idx: 31)),
+                Type(NumericAny(Base(I32))),
+                Type(OutOfLine(type_idx: 13)),
+            ]), docs: [], slot: None, series_opaque: false),
+            (ident: Some("y"), default: None, since: None, ty: Instance(type_idx: 2, args: [
+                Type(OutOfLine(type_idx: 30)),
+                Type(OutOfLine(type_idx: 31)),
+                Type(NumericAny(Base(I32))),
+                Type(OutOfLine(type_idx: 13)),
+            ]), docs: [], slot: None, series_opaque: false),
+        ]), discriminant: 0, since: None),
+        (docs: [
+            "The window\'s own coordinates: (0, 0) is the top left of what it draws.",
+        ], ident: "Window", fields: Named([
+            (ident: Some("id"), default: None, since: None, ty: OutOfLine(type_idx: 37), docs: [], slot: None, series_opaque: false),
+            (ident: Some("x"), default: None, since: None, ty: Instance(type_idx: 2, args: [
+                Type(OutOfLine(type_idx: 30)),
+                Type(OutOfLine(type_idx: 31)),
+                Type(NumericAny(Base(I32))),
+                Type(OutOfLine(type_idx: 13)),
+            ]), docs: [], slot: None, series_opaque: false),
+            (ident: Some("y"), default: None, since: None, ty: Instance(type_idx: 2, args: [
+                Type(OutOfLine(type_idx: 30)),
+                Type(OutOfLine(type_idx: 31)),
+                Type(NumericAny(Base(I32))),
+                Type(OutOfLine(type_idx: 13)),
+            ]), docs: [], slot: None, series_opaque: false),
+        ]), discriminant: 1, since: None),
+    ], path: None, instance_of: None, future_version: Some(Variant(ident: "Unknown", bits: None)))), crate_idx: 0),
+    InLine(ty: Struct((size: Unsized, crate_idx: 0, docs: [
+        "A screen pixel, a counted base of its own.",
+    ], ident: "Pixel", generics: [], fields: Unit, sparse: false, path: None, instance_of: None, extra: Some((transparent: false, marker: Some(Base((id: (crate_name: "ww_niri_api", name: "Pixel"), names: (symbol: "px", ascii: None, long: "", plural: "", aliases: "", ucum: None, prefixes: r#None), dim: (system: (crate_name: "exact_units", name: "Si"), exps: [
+        (halves: 0),
+        (halves: 0),
+        (halves: 0),
+        (halves: 0),
+        (halves: 0),
+        (halves: 0),
+        (halves: 0),
+    ], bases: [
+        (base: (crate_name: "ww_niri_api", name: "Pixel"), exp: (halves: 2)),
+    ]), quantity: None, scale: (pow10: 0), provenance: Defined))))))), crate_idx: 0),
+    SkippedFullVersion(crate_idx: 1, type_name: "prefix::One", signature: [
+        3,
+        215,
+        251,
+        47,
+        111,
+        152,
+        131,
+        52,
+        101,
+        190,
+        109,
+        192,
+        225,
+        204,
+        220,
+        190,
+    ]),
+    SkippedFullVersion(crate_idx: 2, type_name: "Totals", signature: [
+        63,
+        221,
+        221,
+        140,
+        210,
+        216,
+        118,
+        74,
+        199,
+        35,
+        83,
+        11,
+        122,
+        93,
+        65,
+        69,
+    ]),
+    InLine(ty: Struct((size: UnsizedFinalStructure, crate_idx: 0, docs: [
+        "A pointer move: how far right and down. [Pointer::motion] carries the running totals of them.",
+    ], ident: "Delta", generics: [], fields: Named([
+        (ident: Some("dx"), default: None, since: None, ty: Instance(type_idx: 2, args: [
+            Type(OutOfLine(type_idx: 30)),
+            Type(OutOfLine(type_idx: 31)),
+            Type(NumericAny(Base(I32))),
+            Type(OutOfLine(type_idx: 13)),
+        ]), docs: [], slot: None, series_opaque: false),
+        (ident: Some("dy"), default: None, since: None, ty: Instance(type_idx: 2, args: [
+            Type(OutOfLine(type_idx: 30)),
+            Type(OutOfLine(type_idx: 31)),
+            Type(NumericAny(Base(I32))),
+            Type(OutOfLine(type_idx: 13)),
+        ]), docs: [], slot: None, series_opaque: false),
+    ]), sparse: false, path: None, instance_of: None, extra: None)), crate_idx: 0),
+    InLine(ty: Enum((size: Unsized, repr: UNib32, crate_idx: 0, docs: [], ident: "Button", generics: [], variants: [
+        (docs: [], ident: "Left", fields: Unit, discriminant: 0, since: None),
+        (docs: [], ident: "Right", fields: Unit, discriminant: 1, since: None),
+        (docs: [], ident: "Middle", fields: Unit, discriminant: 2, since: None),
+        (docs: [], ident: "Back", fields: Unit, discriminant: 3, since: None),
+        (docs: [], ident: "Forward", fields: Unit, discriminant: 4, since: None),
+    ], path: None, instance_of: None, future_version: Some(Variant(ident: "Unknown", bits: None)))), crate_idx: 0),
+    InLine(ty: Struct((size: Unsized, crate_idx: 0, docs: [
+        "Modifiers held around a click or a scroll.",
+    ], ident: "Modifiers", generics: [], fields: Named([
+        (ident: Some("ctrl"), default: None, since: None, ty: Bool, docs: [], slot: None, series_opaque: false),
+        (ident: Some("shift"), default: None, since: None, ty: Bool, docs: [], slot: None, series_opaque: false),
+        (ident: Some("alt"), default: None, since: None, ty: Bool, docs: [], slot: None, series_opaque: false),
+        (ident: Some("super_key"), default: None, since: None, ty: Bool, docs: [], slot: None, series_opaque: false),
+    ]), sparse: false, path: None, instance_of: None, extra: None)), crate_idx: 0),
+    InLine(ty: Struct((size: Unsized, crate_idx: 0, docs: [], ident: "Window", generics: [], fields: Named([
+        (ident: Some("id"), default: None, since: None, ty: OutOfLine(type_idx: 37), docs: [], slot: None, series_opaque: false),
+        (ident: Some("app_id"), default: None, since: None, ty: Option(some_ty: String), docs: [], slot: None, series_opaque: false),
+        (ident: Some("title"), default: None, since: None, ty: Option(some_ty: String), docs: [], slot: None, series_opaque: false),
+        (ident: Some("pid"), default: None, since: None, ty: Option(some_ty: NumericAny(Base(U32))), docs: [], slot: None, series_opaque: false),
+        (ident: Some("workspace"), default: None, since: None, ty: Option(some_ty: OutOfLine(type_idx: 56)), docs: [], slot: None, series_opaque: false),
+        (ident: Some("output"), default: None, since: None, ty: Option(some_ty: String), docs: [], slot: None, series_opaque: false),
+        (ident: Some("focused"), default: None, since: None, ty: Bool, docs: [], slot: None, series_opaque: false),
+        (ident: Some("fullscreen"), default: None, since: None, ty: Bool, docs: [], slot: None, series_opaque: false),
+        (ident: Some("browser"), default: None, since: None, ty: Option(some_ty: OutOfLine(type_idx: 54)), docs: [
+            "Set when the window is a browser slot\'s Firefox.",
+        ], slot: None, series_opaque: false),
+        (ident: Some("hidden"), default: None, since: None, ty: Bool, docs: [
+            "Hidden by [Windows::hide]: never drawn or focused until [Windows::show].",
+        ], slot: None, series_opaque: false),
+    ]), sparse: false, path: None, instance_of: None, extra: None)), crate_idx: 0),
+    InLine(ty: Struct((size: Unsized, crate_idx: 0, docs: [
+        "niri\'s window id, the same as in `niri msg windows`.",
+    ], ident: "WindowId", generics: [], fields: Unnamed([
+        (ident: None, default: None, since: None, ty: NumericAny(Base(U64)), docs: [], slot: None, series_opaque: false),
+    ]), sparse: false, path: None, instance_of: None, extra: None)), crate_idx: 0),
+    InLine(ty: Enum((size: Unsized, repr: UNib32, crate_idx: 0, docs: [], ident: "WindowError", generics: [], variants: [
+        (docs: [], ident: "NoSuchWindow", fields: Unit, discriminant: 0, since: None),
+    ], path: None, instance_of: None, future_version: Some(Variant(ident: "Unknown", bits: None)))), crate_idx: 0),
+    InLine(ty: Struct((size: Unsized, crate_idx: 0, docs: [], ident: "Info", generics: [], fields: Named([
+        (ident: Some("niri_version"), default: None, since: None, ty: String, docs: [], slot: None, series_opaque: false),
+        (ident: Some("ww_niri_version"), default: None, since: None, ty: String, docs: [], slot: None, series_opaque: false),
+        (ident: Some("hostname"), default: None, since: None, ty: String, docs: [], slot: None, series_opaque: false),
+    ]), sparse: false, path: None, instance_of: None, extra: None)), crate_idx: 0),
+    InLine(ty: Enum((size: Unsized, repr: UNib32, crate_idx: 0, docs: [], ident: "Event", generics: [], variants: [
+        (docs: [], ident: "WindowOpenedOrChanged", fields: Unnamed([
+            (ident: None, default: None, since: None, ty: OutOfLine(type_idx: 36), docs: [], slot: None, series_opaque: false),
+        ]), discriminant: 0, since: None),
+        (docs: [], ident: "WindowClosed", fields: Unnamed([
+            (ident: None, default: None, since: None, ty: OutOfLine(type_idx: 37), docs: [], slot: None, series_opaque: false),
+        ]), discriminant: 1, since: None),
+        (docs: [], ident: "WindowFocusChanged", fields: Unnamed([
+            (ident: None, default: None, since: None, ty: Option(some_ty: OutOfLine(type_idx: 37)), docs: [], slot: None, series_opaque: false),
+        ]), discriminant: 2, since: None),
+        (docs: [
+            "List the outputs again.",
+        ], ident: "OutputsChanged", fields: Unit, discriminant: 3, since: None),
+        (docs: [
+            "The slot\'s Firefox is up and can be driven.",
+        ], ident: "BrowserStarted", fields: Unnamed([
+            (ident: None, default: None, since: None, ty: OutOfLine(type_idx: 54), docs: [], slot: None, series_opaque: false),
+        ]), discriminant: 4, since: None),
+        (docs: [], ident: "BrowserStopped", fields: Named([
+            (ident: Some("slot"), default: None, since: None, ty: OutOfLine(type_idx: 54), docs: [], slot: None, series_opaque: false),
+            (ident: Some("reason"), default: None, since: None, ty: OutOfLine(type_idx: 57), docs: [], slot: None, series_opaque: false),
+        ]), discriminant: 5, since: None),
+        (docs: [], ident: "PlayerAppeared", fields: Unnamed([
+            (ident: None, default: None, since: None, ty: OutOfLine(type_idx: 16), docs: [], slot: None, series_opaque: false),
+        ]), discriminant: 6, since: None),
+        (docs: [], ident: "PlayerGone", fields: Unnamed([
+            (ident: None, default: None, since: None, ty: OutOfLine(type_idx: 46), docs: [], slot: None, series_opaque: false),
+        ]), discriminant: 7, since: None),
+        (docs: [
+            "An overlay item lifted; not sent when a `put` changed it.",
+        ], ident: "OverlayEnded", fields: Named([
+            (ident: Some("id"), default: None, since: None, ty: OutOfLine(type_idx: 20), docs: [], slot: None, series_opaque: false),
+            (ident: Some("why"), default: None, since: None, ty: OutOfLine(type_idx: 58), docs: [], slot: None, series_opaque: false),
+        ]), discriminant: 8, since: None),
+        (docs: [
+            "The client fell behind and missed events: list everything again.",
+        ], ident: "Resync", fields: Unit, discriminant: 9, since: None),
+        (docs: [
+            "The first frame that drew an item put with `report_shown`; only its owner hears it.",
+        ], ident: "OverlayShown", fields: Named([
+            (ident: Some("id"), default: None, since: None, ty: OutOfLine(type_idx: 20), docs: [], slot: None, series_opaque: false),
+            (ident: Some("at"), default: None, since: None, ty: Instance(type_idx: 2, args: [
+                Type(OutOfLine(type_idx: 11)),
+                Type(OutOfLine(type_idx: 26)),
+                Type(NumericAny(Base(U64))),
+                Type(OutOfLine(type_idx: 13)),
+            ]), docs: [
+                "When the frame reached the screen, on the compositor\'s `CLOCK_MONOTONIC`.",
+            ], slot: None, series_opaque: false),
+        ]), discriminant: 10, since: None),
+        (docs: [
+            "A key this connection claimed with [Keyboard::claim_keys] went down or came up; only the",
+            "claimer hears it. A held key does not repeat.",
+        ], ident: "ClaimedKey", fields: Named([
+            (ident: Some("key"), default: None, since: None, ty: String, docs: [
+                "The key\'s name as claimed.",
+            ], slot: None, series_opaque: false),
+            (ident: Some("pressed"), default: None, since: None, ty: Bool, docs: [], slot: None, series_opaque: false),
+        ]), discriminant: 11, since: Some((line: 1, revision: 1))),
+    ], path: None, instance_of: None, future_version: Some(Variant(ident: "Unknown", bits: None)))), crate_idx: 0),
+    SkippedFullVersion(crate_idx: 2, type_name: "mount::MountPresence", signature: [
+        190,
+        118,
+        12,
+        80,
+        148,
+        200,
+        79,
+        159,
+        69,
+        248,
+        172,
+        138,
+        225,
+        233,
+        213,
+        191,
+    ]),
+    SkippedFullVersion(crate_idx: 2, type_name: "mount::MountName", signature: [
+        201,
+        208,
+        85,
+        222,
+        244,
+        83,
+        30,
+        68,
+        80,
+        156,
+        121,
+        74,
+        43,
+        172,
+        12,
+        139,
+    ]),
+    SkippedFullVersion(crate_idx: 3, type_name: "KeyEvent", signature: [
+        74,
+        168,
+        167,
+        248,
+        116,
+        91,
+        216,
+        120,
+        132,
+        28,
+        33,
+        49,
+        88,
+        251,
+        41,
+        129,
+    ]),
+    InLine(ty: Enum((size: Unsized, repr: UNib32, crate_idx: 0, docs: [
+        "niri\'s easing curves.",
+    ], ident: "Curve", generics: [], variants: [
+        (docs: [], ident: "Linear", fields: Unit, discriminant: 0, since: None),
+        (docs: [], ident: "EaseOutQuad", fields: Unit, discriminant: 1, since: None),
+        (docs: [], ident: "EaseOutCubic", fields: Unit, discriminant: 2, since: None),
+        (docs: [], ident: "EaseOutExpo", fields: Unit, discriminant: 3, since: None),
+    ], path: None, instance_of: None, future_version: Some(Variant(ident: "Unknown", bits: None)))), crate_idx: 0),
+    InLine(ty: Enum((size: Unsized, repr: UNib32, crate_idx: 0, docs: [], ident: "BrowserPhase", generics: [], variants: [
+        (docs: [], ident: "Stopped", fields: Unit, discriminant: 0, since: None),
+        (docs: [
+            "Launched; not yet driven or not yet mapped.",
+        ], ident: "Starting", fields: Unit, discriminant: 1, since: None),
+        (docs: [], ident: "Running", fields: Unit, discriminant: 2, since: None),
+        (docs: [], ident: "Stopping", fields: Unit, discriminant: 3, since: None),
+    ], path: None, instance_of: None, future_version: Some(Variant(ident: "Unknown", bits: None)))), crate_idx: 0),
+    InLine(ty: Struct((size: Unsized, crate_idx: 0, docs: [
+        "The index of `media.players[]`: given when an MPRIS name appears, never reused while the",
+        "compositor runs.",
+    ], ident: "PlayerId", generics: [], fields: Unnamed([
+        (ident: None, default: None, since: None, ty: NumericAny(Base(U32)), docs: [], slot: None, series_opaque: false),
+    ]), sparse: false, path: None, instance_of: None, extra: None)), crate_idx: 0),
+    InLine(ty: Enum((size: Unsized, repr: UNib32, crate_idx: 0, docs: [
+        "What has the keyboard focus while a [KeyClaim] acts.",
+    ], ident: "ClaimOver", generics: [], variants: [
+        (docs: [
+            "Anything: for a key no app needs.",
+        ], ident: "Anything", fields: Unit, discriminant: 0, since: None),
+        (docs: [
+            "A window with one of these app ids, or nothing: other apps keep the key.",
+        ], ident: "Apps", fields: Unnamed([
+            (ident: None, default: None, since: None, ty: Vec(String), docs: [], slot: None, series_opaque: false),
+        ]), discriminant: 1, since: None),
+    ], path: None, instance_of: None, future_version: Some(Variant(ident: "Unknown", bits: None)))), crate_idx: 0),
+    SkippedFullVersion(crate_idx: 1, type_name: "units::Hertz", signature: [
+        96,
+        225,
+        163,
+        169,
+        114,
+        67,
+        14,
+        177,
+        81,
+        242,
+        136,
+        195,
+        226,
+        220,
+        3,
+        148,
+    ]),
+    InLine(ty: Struct((size: Unsized, crate_idx: 0, docs: [
+        "A surface and where on it.",
+    ], ident: "Place", generics: [], fields: Named([
+        (ident: Some("on"), default: None, since: None, ty: OutOfLine(type_idx: 59), docs: [], slot: None, series_opaque: false),
+        (ident: Some("at"), default: None, since: None, ty: OutOfLine(type_idx: 60), docs: [], slot: None, series_opaque: false),
+    ]), sparse: false, path: None, instance_of: None, extra: None)), crate_idx: 0),
+    InLine(ty: Enum((size: Unsized, repr: UNib32, crate_idx: 0, docs: [
+        "What an overlay item draws over its backdrop.",
+    ], ident: "Content", generics: [], variants: [
+        (docs: [
+            "A cover\'s card; only at [At::Fill].",
+        ], ident: "Card", fields: Unnamed([
+            (ident: None, default: None, since: None, ty: OutOfLine(type_idx: 61), docs: [], slot: None, series_opaque: false),
+        ]), discriminant: 0, since: None),
+        (docs: [
+            "Lines of text.",
+        ], ident: "Text", fields: Named([
+            (ident: Some("text"), default: None, since: None, ty: String, docs: [], slot: None, series_opaque: false),
+            (ident: Some("size"), default: None, since: None, ty: OutOfLine(type_idx: 62), docs: [], slot: None, series_opaque: false),
+        ]), discriminant: 1, since: None),
+        (docs: [
+            "`HH:MM` in the compositor\'s local time.",
+        ], ident: "Clock", fields: Named([
+            (ident: Some("size"), default: None, since: None, ty: OutOfLine(type_idx: 62), docs: [], slot: None, series_opaque: false),
+        ]), discriminant: 2, since: None),
+        (docs: [
+            "A bold title and a smaller body.",
+        ], ident: "Notice", fields: Named([
+            (ident: Some("title"), default: None, since: None, ty: String, docs: [], slot: None, series_opaque: false),
+            (ident: Some("body"), default: None, since: None, ty: Option(some_ty: String), docs: [], slot: None, series_opaque: false),
+        ]), discriminant: 3, since: None),
+        (docs: [
+            "A bold title, a smaller detail and the time since the item\'s first put as `m:ss`,",
+            "counting up once a second. A put of the same key keeps the start.",
+        ], ident: "Progress", fields: Named([
+            (ident: Some("title"), default: None, since: None, ty: String, docs: [], slot: None, series_opaque: false),
+            (ident: Some("detail"), default: None, since: None, ty: Option(some_ty: String), docs: [], slot: None, series_opaque: false),
+        ]), discriminant: 4, since: None),
+        (docs: [
+            "A label, then a bar of [METER_BLOCKS] blocks filled to `percent` with the percent after",
+            "it; past 100 % the bar stays full.",
+        ], ident: "Meter", fields: Named([
+            (ident: Some("label"), default: None, since: None, ty: String, docs: [], slot: None, series_opaque: false),
+            (ident: Some("percent"), default: None, since: None, ty: NumericAny(Base(U16)), docs: [], slot: None, series_opaque: false),
+        ]), discriminant: 5, since: None),
+    ], path: None, instance_of: None, future_version: Some(Variant(ident: "Unknown", bits: None)))), crate_idx: 0),
+    InLine(ty: Struct((size: Unsized, crate_idx: 0, docs: [
+        "What an item has under its content: a box around an anchored item\'s content, the whole",
+        "surface at [At::Fill]. From the bottom: the fill, the blur, the dim. At [At::Fill] on a window",
+        "with `blur`, the window is not drawn, only its blurred copy under the fill, and its popups are",
+        "hidden.",
+    ], ident: "Backdrop", generics: [], fields: Named([
+        (ident: Some("blur"), default: None, since: None, ty: NumericAny(Base(U8)), docs: [
+            "Passes of the blur, 0 (none) to [BLUR_MAX].",
+        ], slot: None, series_opaque: false),
+        (ident: Some("dim"), default: None, since: None, ty: NumericAny(Base(U8)), docs: [
+            "Percent of a warm dark over the blur, 0 to 100.",
+        ], slot: None, series_opaque: false),
+        (ident: Some("fill"), default: None, since: None, ty: OutOfLine(type_idx: 63), docs: [
+            "What the box is filled with under the blur and the dim.",
+        ], slot: None, series_opaque: false),
+    ]), sparse: false, path: None, instance_of: None, extra: None)), crate_idx: 0),
+    InLine(ty: Struct((size: Unsized, crate_idx: 0, docs: [
+        "Priorities from `lowest` to `highest`, both included.",
+    ], ident: "Band", generics: [], fields: Named([
+        (ident: Some("lowest"), default: None, since: None, ty: NumericAny(Base(U8)), docs: [], slot: None, series_opaque: false),
+        (ident: Some("highest"), default: None, since: None, ty: NumericAny(Base(U8)), docs: [], slot: None, series_opaque: false),
+    ]), sparse: false, path: None, instance_of: None, extra: None)), crate_idx: 0),
+    InLine(ty: Enum((size: Unsized, repr: UNib32, crate_idx: 0, docs: [], ident: "PlaybackStatus", generics: [], variants: [
+        (docs: [], ident: "Stopped", fields: Unit, discriminant: 0, since: None),
+        (docs: [], ident: "Playing", fields: Unit, discriminant: 1, since: None),
+        (docs: [], ident: "Paused", fields: Unit, discriminant: 2, since: None),
+    ], path: None, instance_of: None, future_version: Some(Variant(ident: "Unknown", bits: None)))), crate_idx: 0),
+    InLine(ty: Struct((size: Unsized, crate_idx: 0, docs: [
+        "The index of `browsers[]`.",
+    ], ident: "BrowserSlot", generics: [], fields: Unnamed([
+        (ident: None, default: None, since: None, ty: NumericAny(Base(U8)), docs: [], slot: None, series_opaque: false),
+    ]), sparse: false, path: None, instance_of: None, extra: None)), crate_idx: 0),
+    InLine(ty: Struct((size: Unsized, crate_idx: 0, docs: [], ident: "WindowPoint", generics: [], fields: Named([
+        (ident: Some("id"), default: None, since: None, ty: OutOfLine(type_idx: 37), docs: [], slot: None, series_opaque: false),
+        (ident: Some("x"), default: None, since: None, ty: Instance(type_idx: 2, args: [
+            Type(OutOfLine(type_idx: 30)),
+            Type(OutOfLine(type_idx: 31)),
+            Type(NumericAny(Base(I32))),
+            Type(OutOfLine(type_idx: 13)),
+        ]), docs: [], slot: None, series_opaque: false),
+        (ident: Some("y"), default: None, since: None, ty: Instance(type_idx: 2, args: [
+            Type(OutOfLine(type_idx: 30)),
+            Type(OutOfLine(type_idx: 31)),
+            Type(NumericAny(Base(I32))),
+            Type(OutOfLine(type_idx: 13)),
+        ]), docs: [], slot: None, series_opaque: false),
+    ]), sparse: false, path: None, instance_of: None, extra: None)), crate_idx: 0),
+    InLine(ty: Struct((size: Unsized, crate_idx: 0, docs: [
+        "niri\'s workspace id.",
+    ], ident: "WorkspaceId", generics: [], fields: Unnamed([
+        (ident: None, default: None, since: None, ty: NumericAny(Base(U64)), docs: [], slot: None, series_opaque: false),
+    ]), sparse: false, path: None, instance_of: None, extra: None)), crate_idx: 0),
+    InLine(ty: Enum((size: Unsized, repr: UNib32, crate_idx: 0, docs: [
+        "Why a browser slot stopped.",
+    ], ident: "StopReason", generics: [], variants: [
+        (docs: [
+            "[Browser::stop], or the slot went away with a smaller count in ww.kdl.",
+        ], ident: "Stopped", fields: Unit, discriminant: 0, since: None),
+        (docs: [
+            "The process exited by itself, with this code.",
+        ], ident: "Exited", fields: Unnamed([
+            (ident: None, default: None, since: None, ty: NumericAny(Base(I32)), docs: [], slot: None, series_opaque: false),
+        ]), discriminant: 1, since: None),
+        (docs: [
+            "The process was killed by this signal.",
+        ], ident: "Crashed", fields: Unnamed([
+            (ident: None, default: None, since: None, ty: NumericAny(Base(I32)), docs: [], slot: None, series_opaque: false),
+        ]), discriminant: 2, since: None),
+        (docs: [
+            "The remote-control connection went away while the process lived; it was killed.",
+        ], ident: "Lost", fields: Unit, discriminant: 3, since: None),
+    ], path: None, instance_of: None, future_version: Some(Variant(ident: "Unknown", bits: None)))), crate_idx: 0),
+    InLine(ty: Enum((size: Unsized, repr: UNib32, crate_idx: 0, docs: [
+        "Why an overlay item lifted.",
+    ], ident: "ItemEnd", generics: [], variants: [
+        (docs: [
+            "Its `lasts` passed.",
+        ], ident: "Deadline", fields: Unit, discriminant: 0, since: None),
+        (docs: [
+            "Its owner\'s [Overlay::lift].",
+        ], ident: "Lifted", fields: Unit, discriminant: 1, since: None),
+        (docs: [
+            "[Overlay::dismiss].",
+        ], ident: "Dismissed", fields: Unit, discriminant: 2, since: None),
+        (docs: [
+            "The owner\'s connection ended.",
+        ], ident: "Disconnected", fields: Unit, discriminant: 3, since: None),
+        (docs: [
+            "Its window closed.",
+        ], ident: "TargetGone", fields: Unit, discriminant: 4, since: None),
+    ], path: None, instance_of: None, future_version: Some(Variant(ident: "Unknown", bits: None)))), crate_idx: 0),
+    InLine(ty: Enum((size: Unsized, repr: UNib32, crate_idx: 0, docs: [
+        "What an overlay item is drawn on.",
+    ], ident: "Surface", generics: [], variants: [
+        (docs: [
+            "The window: the item moves, scales and hides with it.",
+        ], ident: "Window", fields: Unnamed([
+            (ident: None, default: None, since: None, ty: OutOfLine(type_idx: 37), docs: [], slot: None, series_opaque: false),
+        ]), discriminant: 0, since: None),
+        (docs: [
+            "The window of a browser slot, found at each [Overlay::put].",
+        ], ident: "Slot", fields: Unnamed([
+            (ident: None, default: None, since: None, ty: OutOfLine(type_idx: 54), docs: [], slot: None, series_opaque: false),
+        ]), discriminant: 1, since: None),
+        (docs: [
+            "An output by connector name; `None` is the focused one.",
+        ], ident: "Output", fields: Unnamed([
+            (ident: None, default: None, since: None, ty: Option(some_ty: String), docs: [], slot: None, series_opaque: false),
+        ]), discriminant: 2, since: None),
+    ], path: None, instance_of: None, future_version: Some(Variant(ident: "Unknown", bits: None)))), crate_idx: 0),
+    InLine(ty: Enum((size: Unsized, repr: UNib32, crate_idx: 0, docs: [
+        "Where on its surface an item sits.",
+    ], ident: "At", generics: [], variants: [
+        (docs: [
+            "The whole surface, the content centred on it.",
+        ], ident: "Fill", fields: Unit, discriminant: 0, since: None),
+        (docs: [
+            "The item\'s point named `anchor` at the surface\'s same point, moved by `dx` and `dy`;",
+            "the item is as large as its content.",
+        ], ident: "Anchor", fields: Named([
+            (ident: Some("anchor"), default: None, since: None, ty: OutOfLine(type_idx: 64), docs: [], slot: None, series_opaque: false),
+            (ident: Some("dx"), default: None, since: None, ty: Instance(type_idx: 2, args: [
+                Type(OutOfLine(type_idx: 30)),
+                Type(OutOfLine(type_idx: 31)),
+                Type(NumericAny(Base(I32))),
+                Type(OutOfLine(type_idx: 13)),
+            ]), docs: [], slot: None, series_opaque: false),
+            (ident: Some("dy"), default: None, since: None, ty: Instance(type_idx: 2, args: [
+                Type(OutOfLine(type_idx: 30)),
+                Type(OutOfLine(type_idx: 31)),
+                Type(NumericAny(Base(I32))),
+                Type(OutOfLine(type_idx: 13)),
+            ]), docs: [], slot: None, series_opaque: false),
+        ]), discriminant: 1, since: None),
+    ], path: None, instance_of: None, future_version: Some(Variant(ident: "Unknown", bits: None)))), crate_idx: 0),
+    InLine(ty: Struct((size: Unsized, crate_idx: 0, docs: [
+        "The card of a cover, centred on its surface, line by line from the top.",
+    ], ident: "Card", generics: [], fields: Named([
+        (ident: Some("title"), default: None, since: None, ty: String, docs: [
+            "The large first line, like \"Реклама\".",
+        ], slot: None, series_opaque: false),
+        (ident: Some("countdown"), default: None, since: None, ty: Option(some_ty: String), docs: [
+            "The text before the countdown, like \"Передача вернётся через\": the line ends with the",
+            "time left to the item\'s end as `m:ss`. `None`, or an item without an end: no countdown.",
+        ], slot: None, series_opaque: false),
+        (ident: Some("clock"), default: None, since: None, ty: Bool, docs: [
+            "A large clock, `HH:MM` in the compositor\'s local time.",
+        ], slot: None, series_opaque: false),
+        (ident: Some("footer"), default: None, since: None, ty: Option(some_ty: String), docs: [
+            "A small last line, like the channel\'s name.",
+        ], slot: None, series_opaque: false),
+    ]), sparse: false, path: None, instance_of: None, extra: None)), crate_idx: 0),
+    InLine(ty: Enum((size: Unsized, repr: UNib32, crate_idx: 0, docs: [
+        "A text\'s size, laid out for a surface 1080 px high and scaled to the real one.",
+    ], ident: "TextSize", generics: [], variants: [
+        (docs: [], ident: "Small", fields: Unit, discriminant: 0, since: None),
+        (docs: [], ident: "Medium", fields: Unit, discriminant: 1, since: None),
+        (docs: [], ident: "Large", fields: Unit, discriminant: 2, since: None),
+    ], path: None, instance_of: None, future_version: Some(Variant(ident: "Unknown", bits: None)))), crate_idx: 0),
+    InLine(ty: Enum((size: Unsized, repr: UNib32, crate_idx: 0, docs: [
+        "An item\'s fill under its blur and dim.",
+    ], ident: "Fill", generics: [], variants: [
+        (docs: [
+            "Nothing: what is under the box shows, as the blur and dim leave it.",
+        ], ident: "None", fields: Unit, discriminant: 0, since: None),
+        (docs: [
+            "A colour, its alpha 0 (clear) to 255 (opaque).",
+        ], ident: "Color", fields: Unnamed([
+            (ident: None, default: None, since: None, ty: OutOfLine(type_idx: 65), docs: [], slot: None, series_opaque: false),
+        ]), discriminant: 1, since: None),
+        (docs: [
+            "An image by its file name in ww_niri\'s backgrounds folder, scaled to cover the box and",
+            "cut to it. Images are never sent over the API.",
+        ], ident: "Image", fields: Unnamed([
+            (ident: None, default: None, since: None, ty: String, docs: [], slot: None, series_opaque: false),
+        ]), discriminant: 2, since: None),
+    ], path: None, instance_of: None, future_version: Some(Variant(ident: "Unknown", bits: None)))), crate_idx: 0),
+    InLine(ty: Enum((size: Unsized, repr: UNib32, crate_idx: 0, docs: [
+        "A corner, the middle of an edge, or the centre.",
+    ], ident: "Anchor", generics: [], variants: [
+        (docs: [], ident: "TopLeft", fields: Unit, discriminant: 0, since: None),
+        (docs: [], ident: "Top", fields: Unit, discriminant: 1, since: None),
+        (docs: [], ident: "TopRight", fields: Unit, discriminant: 2, since: None),
+        (docs: [], ident: "Left", fields: Unit, discriminant: 3, since: None),
+        (docs: [], ident: "Center", fields: Unit, discriminant: 4, since: None),
+        (docs: [], ident: "Right", fields: Unit, discriminant: 5, since: None),
+        (docs: [], ident: "BottomLeft", fields: Unit, discriminant: 6, since: None),
+        (docs: [], ident: "Bottom", fields: Unit, discriminant: 7, since: None),
+        (docs: [], ident: "BottomRight", fields: Unit, discriminant: 8, since: None),
+    ], path: None, instance_of: None, future_version: Some(Variant(ident: "Unknown", bits: None)))), crate_idx: 0),
+    InLine(ty: Struct((size: Unsized, crate_idx: 0, docs: [
+        "A colour with its alpha, 8 bits each, not premultiplied.",
+    ], ident: "Rgba", generics: [], fields: Named([
+        (ident: Some("r"), default: None, since: None, ty: NumericAny(Base(U8)), docs: [], slot: None, series_opaque: false),
+        (ident: Some("g"), default: None, since: None, ty: NumericAny(Base(U8)), docs: [], slot: None, series_opaque: false),
+        (ident: Some("b"), default: None, since: None, ty: NumericAny(Base(U8)), docs: [], slot: None, series_opaque: false),
+        (ident: Some("a"), default: None, since: None, ty: NumericAny(Base(U8)), docs: [], slot: None, series_opaque: false),
+    ]), sparse: false, path: None, instance_of: None, extra: None)), crate_idx: 0),
+], traits: [
+    InLine(level: (docs: [], crate_idx: 0, trait_name: "Apps", items: [
+        (id: 0, kind: Method(args: [
+            (ident: "argv", ty: Vec(String), default: Some("Default::default()"), flatten: false),
+        ], return_ty: Some(Result(ok_ty: OutOfLine(type_idx: 0), err_ty: OutOfLine(type_idx: 1))), errors: None), multiplicity: Flat, since: None, ident: "launch", docs: [
+            "Runs `argv` as the compositor\'s user, as niri\'s `spawn` does: no shell, `argv[0]` looked",
+            "up in PATH. Any command is allowed.",
+        ], optional: None, meta: Some((claim: None, shares: [], labels: [], effects: (256), track: None, staged: false, lifecycle: None, safe: None)), identity: None),
+    ], compact_id: None, meta: None), crate_idx: 0),
+    InLine(level: (docs: [], crate_idx: 0, trait_name: "Audio", items: [
+        (id: 0, kind: Property(ty: Instance(type_idx: 2, args: [
+            Type(OutOfLine(type_idx: 3)),
+            Type(OutOfLine(type_idx: 4)),
+            Type(NumericAny(Base(U16))),
+            Type(Instance(type_idx: 5, args: [
+                Const(Numeric(I64(0))),
+                Const(Numeric(I64(150))),
+            ])),
+        ]), access: ReadWrite(observe: true), write_err_ty: None, errors: None, batched: None), multiplicity: Flat, since: None, ident: "volume", docs: [
+            "The default sink\'s volume, up to 150 %.",
+        ], optional: None, meta: Some((claim: None, shares: [], labels: [], effects: (2), track: None, staged: false, lifecycle: None, safe: None)), identity: None),
+        (id: 1, kind: Property(ty: Bool, access: ReadWrite(observe: true), write_err_ty: None, errors: None, batched: None), multiplicity: Flat, since: None, ident: "muted", docs: [], optional: None, meta: Some((claim: None, shares: [], labels: [], effects: (2), track: None, staged: false, lifecycle: None, safe: None)), identity: None),
+        (id: 2, kind: Property(ty: OutOfLine(type_idx: 6), access: ReadOnly(observe: true), write_err_ty: None, errors: None, batched: None), multiplicity: Flat, since: None, ident: "sink", docs: [
+            "The default sink, to show where the sound goes.",
+        ], optional: None, meta: None, identity: None),
+    ], compact_id: None, meta: Some((claim: None, shares: [], labels: [], effects: (2), track: None, staged: false, lifecycle: None, safe: None))), crate_idx: 0),
+    InLine(level: (docs: [
+        "One Firefox slot with its own persistent profile: `start`, then `open` as often as wanted,",
+        "then `stop`.",
+    ], crate_idx: 0, trait_name: "Browser", items: [
+        (id: 0, kind: Method(args: [
+            (ident: "fullscreen", ty: Bool, default: Some("true"), flatten: false),
+        ], return_ty: Some(Result(ok_ty: Tuple([]), err_ty: OutOfLine(type_idx: 7))), errors: None), multiplicity: Flat, since: None, ident: "start", docs: [
+            "Launches the slot\'s Firefox (kiosk, its profile, `about:blank`) and returns when it can be",
+            "driven.",
+        ], optional: None, meta: Some((claim: None, shares: [], labels: [], effects: (256), track: None, staged: false, lifecycle: None, safe: None)), identity: None),
+        (id: 1, kind: Method(args: [
+            (ident: "url", ty: String, default: Some("Default::default()"), flatten: false),
+        ], return_ty: Some(Result(ok_ty: Tuple([]), err_ty: OutOfLine(type_idx: 7))), errors: None), multiplicity: Flat, since: None, ident: "open", docs: [
+            "Loads `url` (http or https) in the slot\'s tab and returns when the navigation is",
+            "committed.",
+        ], optional: None, meta: Some((claim: None, shares: [], labels: [], effects: (32), track: None, staged: false, lifecycle: None, safe: None)), identity: None),
+        (id: 2, kind: Method(args: [], return_ty: Some(Result(ok_ty: Tuple([]), err_ty: OutOfLine(type_idx: 7))), errors: None), multiplicity: Flat, since: None, ident: "stop", docs: [
+            "Ends the slot\'s Firefox; its profile stays.",
+        ], optional: None, meta: Some((claim: None, shares: [], labels: [], effects: (2), track: None, staged: false, lifecycle: None, safe: None)), identity: None),
+        (id: 3, kind: Method(args: [
+            (ident: "transition", ty: Option(some_ty: OutOfLine(type_idx: 8)), default: Some("None"), flatten: false),
+            (ident: "fullscreen", ty: Option(some_ty: Bool), default: Some("None"), flatten: false),
+        ], return_ty: Some(Result(ok_ty: Tuple([]), err_ty: OutOfLine(type_idx: 7))), errors: None), multiplicity: Flat, since: None, ident: "show", docs: [
+            "Shows the slot\'s window, as [Windows::show].",
+        ], optional: None, meta: Some((claim: None, shares: [], labels: [], effects: (2), track: None, staged: false, lifecycle: None, safe: None)), identity: None),
+        (id: 4, kind: Property(ty: OutOfLine(type_idx: 9), access: ReadOnly(observe: true), write_err_ty: None, errors: None, batched: None), multiplicity: Flat, since: None, ident: "state", docs: [
+            "Phase, URL, window and current player of the slot.",
+        ], optional: None, meta: None, identity: None),
+        (id: 5, kind: Trait(trait_idx: 8, omitted: None), multiplicity: Flat, since: None, ident: "playback", docs: [
+            "Playback of the slot\'s current player, the MPRIS player of its Firefox process.",
+        ], optional: None, meta: None, identity: None),
+    ], compact_id: None, meta: Some((claim: None, shares: [], labels: [], effects: (2), track: None, staged: false, lifecycle: None, safe: None))), crate_idx: 0),
+    InLine(level: (docs: [], crate_idx: 0, trait_name: "Input", items: [
+        (id: 0, kind: Trait(trait_idx: 10, omitted: None), multiplicity: Flat, since: None, ident: "pointer", docs: [], optional: None, meta: None, identity: None),
+        (id: 1, kind: Trait(trait_idx: 4, omitted: None), multiplicity: Flat, since: None, ident: "keyboard", docs: [], optional: None, meta: None, identity: None),
+    ], compact_id: None, meta: None), crate_idx: 0),
+    InLine(level: (docs: [], crate_idx: 0, trait_name: "Keyboard", items: [
+        (id: 0, kind: Method(args: [
+            (ident: "text", ty: String, default: Some("Default::default()"), flatten: false),
+        ], return_ty: Some(Result(ok_ty: Tuple([]), err_ty: OutOfLine(type_idx: 10))), errors: None), multiplicity: Flat, since: None, ident: "type_text", docs: [
+            "Types the text with key presses of the configured keymap; nothing is typed when a",
+            "character is on no key. A character the active layout lacks is typed on another layout",
+            "of the keymap (`us,ru` types Cyrillic): niri switches to it for those keys and back after.",
+        ], optional: None, meta: Some((claim: None, shares: [], labels: [], effects: (2), track: None, staged: false, lifecycle: None, safe: None)), identity: None),
+        (id: 1, kind: Method(args: [
+            (ident: "combo", ty: String, default: Some("Default::default()"), flatten: false),
+        ], return_ty: Some(Result(ok_ty: Tuple([]), err_ty: OutOfLine(type_idx: 10))), errors: None), multiplicity: Flat, since: None, ident: "press_keys", docs: [
+            "A key or a combination, pressed in order and released in reverse: `Return`, `ctrl+l`,",
+            "`Ctrl+Shift+Tab`. The last part is an xkb keysym name, the others the modifiers ctrl,",
+            "shift, alt and super in any case.",
+        ], optional: None, meta: Some((claim: None, shares: [], labels: [], effects: (2), track: None, staged: false, lifecycle: None, safe: None)), identity: None),
+        (id: 2, kind: Method(args: [
+            (ident: "key", ty: String, default: Some("Default::default()"), flatten: false),
+            (ident: "hold", ty: Option(some_ty: Instance(type_idx: 2, args: [
+                Type(OutOfLine(type_idx: 11)),
+                Type(OutOfLine(type_idx: 12)),
+                Type(NumericAny(Base(U16))),
+                Type(OutOfLine(type_idx: 13)),
+            ])), default: Some("None"), flatten: false),
+        ], return_ty: Some(Result(ok_ty: Tuple([]), err_ty: OutOfLine(type_idx: 10))), errors: None), multiplicity: Flat, since: None, ident: "key_down", docs: [
+            "Holds a key (a keysym name or a modifier) down until [Keyboard::key_up], the connection",
+            "ends, or `hold` passes without another `key_down` of it (`None`: 10 s; 0 is a",
+            "`BadArgument`). Media and remote keys are keysyms too: `XF86AudioPlay`, `XF86Back`.",
+        ], optional: None, meta: Some((claim: None, shares: [], labels: [], effects: (2), track: None, staged: false, lifecycle: None, safe: None)), identity: None),
+        (id: 3, kind: Method(args: [
+            (ident: "key", ty: String, default: Some("Default::default()"), flatten: false),
+        ], return_ty: Some(Result(ok_ty: Tuple([]), err_ty: OutOfLine(type_idx: 10))), errors: None), multiplicity: Flat, since: None, ident: "key_up", docs: [], optional: None, meta: Some((claim: None, shares: [], labels: [], effects: (2), track: None, staged: false, lifecycle: None, safe: None)), identity: None),
+        (id: 4, kind: Method(args: [
+            (ident: "claims", ty: Vec(OutOfLine(type_idx: 14)), default: None, flatten: false),
+            (ident: "lasts", ty: Instance(type_idx: 2, args: [
+                Type(OutOfLine(type_idx: 11)),
+                Type(OutOfLine(type_idx: 12)),
+                Type(NumericAny(Base(U32))),
+                Type(OutOfLine(type_idx: 13)),
+            ]), default: None, flatten: false),
+        ], return_ty: Some(Result(ok_ty: Tuple([]), err_ty: OutOfLine(type_idx: 10))), errors: None), multiplicity: Flat, since: Some((line: 1, revision: 1)), ident: "claim_keys", docs: [
+            "Asks for keys pressed on the TV: each press and release of a claimed key comes to this",
+            "connection as [Event::ClaimedKey] and not to the focused window, whoever pressed it, a",
+            "remote, a keyboard or [Keyboard::press_keys]. The claims replace this connection\'s",
+            "earlier ones; none lets go of all. They end after `lasts`, up to [CLAIMS_LAST_MAX], unless",
+            "a call renews them, so a client that hangs loses them.",
+            "",
+            "Of several connections that claim a key, the one that came last gets it; a renewal keeps",
+            "its place. A key goes to the window as before when its claims end, when the claimer\'s",
+            "connection ends, while it has no [WwNiri::events] stream open, and while it is too far",
+            "behind to take the event. A claim",
+            "acts only on a key pressed without Ctrl, Shift, Alt or Super, never on the lock screen or",
+            "in niri\'s own dialogs, and before niri\'s configured binds.",
+            "",
+            "`UnknownKey` for a name that is no keysym; `BadArgument` for claims past the limits, a",
+            "modifier, or a key niri keeps for itself (switching the VT, power off).",
+        ], optional: None, meta: Some((claim: None, shares: [], labels: [], effects: (2), track: None, staged: false, lifecycle: None, safe: None)), identity: None),
+        (id: 5, kind: Method(args: [], return_ty: Some(Vec(OutOfLine(type_idx: 15))), errors: None), multiplicity: Flat, since: Some((line: 1, revision: 1)), ident: "claimed_keys", docs: [
+            "Every connection\'s claims, those that get a key first at the front.",
+        ], optional: None, meta: Some((claim: None, shares: [], labels: [], effects: (1), track: None, staged: false, lifecycle: None, safe: None)), identity: None),
+    ], compact_id: None, meta: Some((claim: None, shares: [], labels: [], effects: (2), track: None, staged: false, lifecycle: None, safe: None))), crate_idx: 0),
+    InLine(level: (docs: [], crate_idx: 0, trait_name: "Media", items: [
+        (id: 0, kind: Trait(trait_idx: 9, omitted: None), multiplicity: Array(index_type_idx: None), since: None, ident: "players", docs: [
+            "Every MPRIS player on the session bus, whoever started it; indexed by [PlayerId].",
+        ], optional: None, meta: None, identity: None),
+        (id: 1, kind: Method(args: [], return_ty: Some(Vec(OutOfLine(type_idx: 16))), errors: None), multiplicity: Flat, since: None, ident: "list", docs: [], optional: None, meta: Some((claim: None, shares: [], labels: [], effects: (1), track: None, staged: false, lifecycle: None, safe: None)), identity: None),
+    ], compact_id: None, meta: Some((claim: None, shares: [], labels: [], effects: (1), track: None, staged: false, lifecycle: None, safe: None))), crate_idx: 0),
+    InLine(level: (docs: [], crate_idx: 0, trait_name: "Outputs", items: [
+        (id: 0, kind: Method(args: [], return_ty: Some(Vec(OutOfLine(type_idx: 17))), errors: None), multiplicity: Flat, since: None, ident: "list", docs: [], optional: None, meta: Some((claim: None, shares: [], labels: [], effects: (1), track: None, staged: false, lifecycle: None, safe: None)), identity: None),
+        (id: 1, kind: Property(ty: OutOfLine(type_idx: 18), access: ReadOnly(observe: true), write_err_ty: None, errors: None, batched: None), multiplicity: Flat, since: Some((line: 1, revision: 2)), ident: "light", docs: [
+            "Whether the outputs are lit: they go dark together by [Outputs::set_lit] or niri\'s",
+            "`power-off-monitors`, stay in [Outputs::list], and nothing is drawn meanwhile. Observers",
+            "hear every change, whoever made it.",
+            "",
+            "Any key, click, touch or pointer movement lights dark outputs, as `power-on-monitors`",
+            "does. Only a power key with a bind of its own does not: that bind decides.",
+        ], optional: None, meta: None, identity: None),
+        (id: 2, kind: Method(args: [
+            (ident: "lit", ty: Bool, default: None, flatten: false),
+        ], return_ty: None, errors: None), multiplicity: Flat, since: Some((line: 1, revision: 2)), ident: "set_lit", docs: [
+            "Lights every output, or makes them dark. Outputs already so stay as they are.",
+        ], optional: None, meta: Some((claim: None, shares: [], labels: [], effects: (2), track: None, staged: false, lifecycle: None, safe: None)), identity: None),
+    ], compact_id: None, meta: Some((claim: None, shares: [], labels: [], effects: (1), track: None, staged: false, lifecycle: None, safe: None))), crate_idx: 0),
+    InLine(level: (docs: [
+        "One layer above the windows where each connection owns its items (docs/ww/Overlay.md).",
+    ], crate_idx: 0, trait_name: "Overlay", items: [
+        (id: 0, kind: Method(args: [
+            (ident: "key", ty: String, default: None, flatten: false),
+            (ident: "item", ty: OutOfLine(type_idx: 19), default: None, flatten: false),
+        ], return_ty: Some(Result(ok_ty: OutOfLine(type_idx: 20), err_ty: OutOfLine(type_idx: 21))), errors: None), multiplicity: Flat, since: None, ident: "put", docs: [
+            "Puts up this connection\'s item `key`, or changes it: content, place, priority and end.",
+            "The same key of another connection is another item. Answers the item\'s id, kept by a",
+            "change. The item lifts at the end of `lasts`, on [Overlay::lift], on [Overlay::dismiss]",
+            "when dismissible, when its window closes, or when this connection ends; then",
+            "[Event::OverlayEnded] says why.",
+        ], optional: None, meta: Some((claim: None, shares: [], labels: [], effects: (2), track: None, staged: false, lifecycle: None, safe: None)), identity: None),
+        (id: 1, kind: Method(args: [
+            (ident: "key", ty: String, default: Some("Default::default()"), flatten: false),
+        ], return_ty: Some(Result(ok_ty: Tuple([]), err_ty: OutOfLine(type_idx: 21))), errors: None), multiplicity: Flat, since: None, ident: "lift", docs: [
+            "Lifts this connection\'s item `key`.",
+        ], optional: None, meta: Some((claim: None, shares: [], labels: [], effects: (2), track: None, staged: false, lifecycle: None, safe: None)), identity: None),
+        (id: 2, kind: Method(args: [
+            (ident: "id", ty: OutOfLine(type_idx: 20), default: None, flatten: false),
+        ], return_ty: Some(Result(ok_ty: Tuple([]), err_ty: OutOfLine(type_idx: 21))), errors: None), multiplicity: Flat, since: None, ident: "dismiss", docs: [
+            "Lifts an item put up as `dismissible`, whoever owns it: a person\'s \"show it\".",
+        ], optional: None, meta: Some((claim: None, shares: [], labels: [], effects: (2), track: None, staged: false, lifecycle: None, safe: None)), identity: None),
+        (id: 3, kind: Method(args: [], return_ty: Some(Vec(OutOfLine(type_idx: 22))), errors: None), multiplicity: Flat, since: None, ident: "list", docs: [
+            "Every item, front to back, with `own` set on this connection\'s and `hidden` on those",
+            "[Overlay::show_only] hides.",
+        ], optional: None, meta: Some((claim: None, shares: [], labels: [], effects: (1), track: None, staged: false, lifecycle: None, safe: None)), identity: None),
+        (id: 4, kind: Property(ty: Option(some_ty: OutOfLine(type_idx: 23)), access: ReadWrite(observe: true), write_err_ty: Some(OutOfLine(type_idx: 21)), errors: None, batched: None), multiplicity: Flat, since: None, ident: "show_only", docs: [
+            "Which items are drawn, for every connection: `None` draws all, a filter only the items",
+            "it matches. Hidden items keep their lifetime, mute and end events.",
+        ], optional: None, meta: Some((claim: None, shares: [], labels: [], effects: (2), track: None, staged: false, lifecycle: None, safe: None)), identity: None),
+    ], compact_id: None, meta: Some((claim: None, shares: [], labels: [], effects: (2), track: None, staged: false, lifecycle: None, safe: None))), crate_idx: 0),
+    InLine(level: (docs: [
+        "Shared by `browsers[i].playback` and `media.players[j].playback`.",
+    ], crate_idx: 0, trait_name: "Playback", items: [
+        (id: 0, kind: Property(ty: OutOfLine(type_idx: 24), access: ReadOnly(observe: true), write_err_ty: None, errors: None, batched: None), multiplicity: Flat, since: None, ident: "state", docs: [
+            "Status, track, position and capabilities.",
+        ], optional: None, meta: None, identity: None),
+        (id: 1, kind: Method(args: [], return_ty: Some(Result(ok_ty: Tuple([]), err_ty: OutOfLine(type_idx: 25))), errors: None), multiplicity: Flat, since: None, ident: "play", docs: [], optional: None, meta: Some((claim: None, shares: [], labels: [], effects: (2), track: None, staged: false, lifecycle: None, safe: None)), identity: None),
+        (id: 2, kind: Method(args: [], return_ty: Some(Result(ok_ty: Tuple([]), err_ty: OutOfLine(type_idx: 25))), errors: None), multiplicity: Flat, since: None, ident: "pause", docs: [], optional: None, meta: Some((claim: None, shares: [], labels: [], effects: (2), track: None, staged: false, lifecycle: None, safe: None)), identity: None),
+        (id: 3, kind: Method(args: [], return_ty: Some(Result(ok_ty: Tuple([]), err_ty: OutOfLine(type_idx: 25))), errors: None), multiplicity: Flat, since: None, ident: "play_pause", docs: [], optional: None, meta: Some((claim: None, shares: [], labels: [], effects: (2), track: None, staged: false, lifecycle: None, safe: None)), identity: None),
+        (id: 4, kind: Method(args: [], return_ty: Some(Result(ok_ty: Tuple([]), err_ty: OutOfLine(type_idx: 25))), errors: None), multiplicity: Flat, since: None, ident: "stop", docs: [], optional: None, meta: Some((claim: None, shares: [], labels: [], effects: (2), track: None, staged: false, lifecycle: None, safe: None)), identity: None),
+        (id: 5, kind: Method(args: [], return_ty: Some(Result(ok_ty: Tuple([]), err_ty: OutOfLine(type_idx: 25))), errors: None), multiplicity: Flat, since: None, ident: "next", docs: [], optional: None, meta: Some((claim: None, shares: [], labels: [], effects: (2), track: None, staged: false, lifecycle: None, safe: None)), identity: None),
+        (id: 6, kind: Method(args: [], return_ty: Some(Result(ok_ty: Tuple([]), err_ty: OutOfLine(type_idx: 25))), errors: None), multiplicity: Flat, since: None, ident: "previous", docs: [], optional: None, meta: Some((claim: None, shares: [], labels: [], effects: (2), track: None, staged: false, lifecycle: None, safe: None)), identity: None),
+        (id: 7, kind: Method(args: [
+            (ident: "by", ty: Instance(type_idx: 2, args: [
+                Type(OutOfLine(type_idx: 11)),
+                Type(OutOfLine(type_idx: 26)),
+                Type(NumericAny(Base(I64))),
+                Type(OutOfLine(type_idx: 13)),
+            ]), default: None, flatten: false),
+        ], return_ty: Some(Result(ok_ty: Tuple([]), err_ty: OutOfLine(type_idx: 25))), errors: None), multiplicity: Flat, since: None, ident: "seek", docs: [
+            "Relative, MPRIS `Seek`; negative goes back.",
+        ], optional: None, meta: Some((claim: None, shares: [], labels: [], effects: (2), track: None, staged: false, lifecycle: None, safe: None)), identity: None),
+        (id: 8, kind: Method(args: [
+            (ident: "at", ty: Instance(type_idx: 2, args: [
+                Type(OutOfLine(type_idx: 11)),
+                Type(OutOfLine(type_idx: 26)),
+                Type(NumericAny(Base(U64))),
+                Type(OutOfLine(type_idx: 13)),
+            ]), default: None, flatten: false),
+        ], return_ty: Some(Result(ok_ty: Tuple([]), err_ty: OutOfLine(type_idx: 25))), errors: None), multiplicity: Flat, since: None, ident: "set_position", docs: [
+            "Absolute, MPRIS `SetPosition` on the current track.",
+        ], optional: None, meta: Some((claim: None, shares: [], labels: [], effects: (2), track: None, staged: false, lifecycle: None, safe: None)), identity: None),
+    ], compact_id: None, meta: Some((claim: None, shares: [], labels: [], effects: (2), track: None, staged: false, lifecycle: None, safe: None))), crate_idx: 0),
+    InLine(level: (docs: [], crate_idx: 0, trait_name: "Player", items: [
+        (id: 0, kind: Property(ty: OutOfLine(type_idx: 27), access: ReadOnly(observe: false), write_err_ty: None, errors: None, batched: None), multiplicity: Flat, since: None, ident: "source", docs: [
+            "Where the player comes from: a browser slot, or a window or app.",
+        ], optional: None, meta: None, identity: None),
+        (id: 1, kind: Trait(trait_idx: 8, omitted: None), multiplicity: Flat, since: None, ident: "playback", docs: [], optional: None, meta: None, identity: None),
+    ], compact_id: None, meta: None), crate_idx: 0),
+    InLine(level: (docs: [], crate_idx: 0, trait_name: "Pointer", items: [
+        (id: 0, kind: Property(ty: OutOfLine(type_idx: 28), access: ReadOnly(observe: true), write_err_ty: None, errors: None, batched: None), multiplicity: Flat, since: None, ident: "position", docs: [
+            "Where the pointer is, and the window under it with the point in its own coordinates.",
+            "Observers hear when either changes, whatever moved the pointer or the window.",
+        ], optional: None, meta: None, identity: None),
+        (id: 1, kind: Method(args: [
+            (ident: "to", ty: OutOfLine(type_idx: 29), default: None, flatten: false),
+        ], return_ty: Some(Result(ok_ty: Tuple([]), err_ty: OutOfLine(type_idx: 10))), errors: None), multiplicity: Flat, since: None, ident: "move_to", docs: [
+            "Moves the pointer there.",
+        ], optional: None, meta: Some((claim: None, shares: [], labels: [], effects: (2), track: None, staged: false, lifecycle: None, safe: None)), identity: None),
+        (id: 2, kind: Method(args: [
+            (ident: "dx", ty: Instance(type_idx: 2, args: [
+                Type(OutOfLine(type_idx: 30)),
+                Type(OutOfLine(type_idx: 31)),
+                Type(NumericAny(Base(I32))),
+                Type(OutOfLine(type_idx: 13)),
+            ]), default: None, flatten: false),
+            (ident: "dy", ty: Instance(type_idx: 2, args: [
+                Type(OutOfLine(type_idx: 30)),
+                Type(OutOfLine(type_idx: 31)),
+                Type(NumericAny(Base(I32))),
+                Type(OutOfLine(type_idx: 13)),
+            ]), default: None, flatten: false),
+        ], return_ty: Some(Result(ok_ty: Tuple([]), err_ty: OutOfLine(type_idx: 10))), errors: None), multiplicity: Flat, since: None, ident: "move_by", docs: [
+            "Moves the pointer by a distance from where it is, as a mouse does: past the edge of the",
+            "outputs it stops at the edge of the one it was on.",
+        ], optional: None, meta: Some((claim: None, shares: [], labels: [], effects: (2), track: None, staged: false, lifecycle: None, safe: None)), identity: None),
+        (id: 3, kind: Stream(ty: Instance(type_idx: 32, args: [
+            Type(OutOfLine(type_idx: 33)),
+        ]), is_up: false), multiplicity: Flat, since: None, ident: "motion", docs: [
+            "Moves the pointer as [Pointer::move_by] does, without a reply: for a touchpad over UDP,",
+            "where a lost move must not hold the later ones up. Each write carries the running totals",
+            "of the sender\'s moves, so a lost write loses no distance: the next one brings it. The",
+            "pointer moves by the change since the last write applied; a session\'s first write only",
+            "sets where its totals start.",
+        ], optional: None, meta: Some((claim: None, shares: [], labels: [], effects: (2), track: None, staged: false, lifecycle: None, safe: None)), identity: None),
+        (id: 4, kind: Method(args: [
+            (ident: "at", ty: Option(some_ty: OutOfLine(type_idx: 29)), default: None, flatten: false),
+            (ident: "button", ty: OutOfLine(type_idx: 34), default: None, flatten: false),
+            (ident: "count", ty: NumericAny(Base(U8)), default: None, flatten: false),
+            (ident: "modifiers", ty: OutOfLine(type_idx: 35), default: None, flatten: false),
+        ], return_ty: Some(Result(ok_ty: Tuple([]), err_ty: OutOfLine(type_idx: 10))), errors: None), multiplicity: Flat, since: None, ident: "click", docs: [
+            "Presses and releases `button` `count` times (2 is a double click, at most 3), at `at` when",
+            "given, else where the pointer is, with `modifiers` held around the clicks.",
+        ], optional: None, meta: Some((claim: None, shares: [], labels: [], effects: (2), track: None, staged: false, lifecycle: None, safe: None)), identity: None),
+        (id: 5, kind: Method(args: [
+            (ident: "button", ty: OutOfLine(type_idx: 34), default: None, flatten: false),
+            (ident: "hold", ty: Option(some_ty: Instance(type_idx: 2, args: [
+                Type(OutOfLine(type_idx: 11)),
+                Type(OutOfLine(type_idx: 12)),
+                Type(NumericAny(Base(U16))),
+                Type(OutOfLine(type_idx: 13)),
+            ])), default: Some("None"), flatten: false),
+        ], return_ty: Some(Result(ok_ty: Tuple([]), err_ty: OutOfLine(type_idx: 10))), errors: None), multiplicity: Flat, since: None, ident: "press", docs: [
+            "Holds a button down until [Pointer::release], the connection ends, or `hold` passes",
+            "without another `press` of it (`None`: 10 s; 0 is a `BadArgument`).",
+        ], optional: None, meta: Some((claim: None, shares: [], labels: [], effects: (2), track: None, staged: false, lifecycle: None, safe: None)), identity: None),
+        (id: 6, kind: Method(args: [
+            (ident: "button", ty: OutOfLine(type_idx: 34), default: None, flatten: false),
+        ], return_ty: Some(Result(ok_ty: Tuple([]), err_ty: OutOfLine(type_idx: 10))), errors: None), multiplicity: Flat, since: None, ident: "release", docs: [], optional: None, meta: Some((claim: None, shares: [], labels: [], effects: (2), track: None, staged: false, lifecycle: None, safe: None)), identity: None),
+        (id: 7, kind: Method(args: [
+            (ident: "from", ty: OutOfLine(type_idx: 29), default: None, flatten: false),
+            (ident: "to", ty: OutOfLine(type_idx: 29), default: None, flatten: false),
+            (ident: "button", ty: OutOfLine(type_idx: 34), default: None, flatten: false),
+            (ident: "duration", ty: Instance(type_idx: 2, args: [
+                Type(OutOfLine(type_idx: 11)),
+                Type(OutOfLine(type_idx: 12)),
+                Type(NumericAny(Base(U16))),
+                Type(OutOfLine(type_idx: 13)),
+            ]), default: None, flatten: false),
+        ], return_ty: Some(Result(ok_ty: Tuple([]), err_ty: OutOfLine(type_idx: 10))), errors: None), multiplicity: Flat, since: None, ident: "drag", docs: [
+            "Presses at `from`, moves to `to` in steps over `duration`, releases there.",
+        ], optional: None, meta: Some((claim: None, shares: [], labels: [], effects: (2), track: None, staged: false, lifecycle: None, safe: None)), identity: None),
+        (id: 8, kind: Method(args: [
+            (ident: "at", ty: Option(some_ty: OutOfLine(type_idx: 29)), default: None, flatten: false),
+            (ident: "dx", ty: NumericAny(Base(I16)), default: None, flatten: false),
+            (ident: "dy", ty: NumericAny(Base(I16)), default: None, flatten: false),
+            (ident: "modifiers", ty: OutOfLine(type_idx: 35), default: None, flatten: false),
+        ], return_ty: Some(Result(ok_ty: Tuple([]), err_ty: OutOfLine(type_idx: 10))), errors: None), multiplicity: Flat, since: None, ident: "scroll", docs: [
+            "Turns the wheel by `dx` and `dy` in v120 units, positive down and right: 120 is one",
+            "notch, less scrolls smoothly. At `at` when given, with `modifiers` held around it, so",
+            "ctrl and scroll zoom as a pinch does.",
+        ], optional: None, meta: Some((claim: None, shares: [], labels: [], effects: (2), track: None, staged: false, lifecycle: None, safe: None)), identity: None),
+    ], compact_id: None, meta: Some((claim: None, shares: [], labels: [], effects: (2), track: None, staged: false, lifecycle: None, safe: None))), crate_idx: 0),
+    InLine(level: (docs: [], crate_idx: 0, trait_name: "Windows", items: [
+        (id: 0, kind: Method(args: [], return_ty: Some(Vec(OutOfLine(type_idx: 36))), errors: None), multiplicity: Flat, since: None, ident: "list", docs: [], optional: None, meta: Some((claim: None, shares: [], labels: [], effects: (1), track: None, staged: false, lifecycle: None, safe: None)), identity: None),
+        (id: 1, kind: Method(args: [
+            (ident: "id", ty: OutOfLine(type_idx: 37), default: None, flatten: false),
+            (ident: "transition", ty: Option(some_ty: OutOfLine(type_idx: 8)), default: Some("None"), flatten: false),
+            (ident: "fullscreen", ty: Option(some_ty: Bool), default: Some("None"), flatten: false),
+        ], return_ty: Some(Result(ok_ty: Tuple([]), err_ty: OutOfLine(type_idx: 38))), errors: None), multiplicity: Flat, since: None, ident: "show", docs: [
+            "Brings the window on screen: switches to its workspace and output, scrolls to its column",
+            "and focuses it. `transition: None` uses niri\'s configured animations; `fullscreen` sets",
+            "fullscreen on the way when given. A hidden window ([Windows::hide]) comes back on the",
+            "active workspace of the focused output, with the size and fullscreen it had.",
+        ], optional: None, meta: Some((claim: None, shares: [], labels: [], effects: (2), track: None, staged: false, lifecycle: None, safe: None)), identity: None),
+        (id: 2, kind: Method(args: [
+            (ident: "id", ty: OutOfLine(type_idx: 37), default: None, flatten: false),
+        ], return_ty: Some(Result(ok_ty: Tuple([]), err_ty: OutOfLine(type_idx: 38))), errors: None), multiplicity: Flat, since: None, ident: "focus", docs: [
+            "Keyboard focus only, as niri\'s `focus-window`.",
+        ], optional: None, meta: Some((claim: None, shares: [], labels: [], effects: (2), track: None, staged: false, lifecycle: None, safe: None)), identity: None),
+        (id: 3, kind: Method(args: [
+            (ident: "id", ty: OutOfLine(type_idx: 37), default: None, flatten: false),
+        ], return_ty: Some(Result(ok_ty: Tuple([]), err_ty: OutOfLine(type_idx: 38))), errors: None), multiplicity: Flat, since: None, ident: "close", docs: [
+            "Asks the app to close the window; the app may refuse or ask first.",
+        ], optional: None, meta: Some((claim: None, shares: [], labels: [], effects: (8), track: None, staged: false, lifecycle: None, safe: None)), identity: None),
+        (id: 4, kind: Method(args: [
+            (ident: "id", ty: OutOfLine(type_idx: 37), default: None, flatten: false),
+            (ident: "on", ty: Bool, default: None, flatten: false),
+        ], return_ty: Some(Result(ok_ty: Tuple([]), err_ty: OutOfLine(type_idx: 38))), errors: None), multiplicity: Flat, since: None, ident: "set_fullscreen", docs: [], optional: None, meta: Some((claim: None, shares: [], labels: [], effects: (2), track: None, staged: false, lifecycle: None, safe: None)), identity: None),
+        (id: 5, kind: Method(args: [
+            (ident: "id", ty: OutOfLine(type_idx: 37), default: None, flatten: false),
+        ], return_ty: Some(Result(ok_ty: Tuple([]), err_ty: OutOfLine(type_idx: 38))), errors: None), multiplicity: Flat, since: None, ident: "hide", docs: [
+            "Hides the window: it leaves its workspace and keeps running, mapped, but niri never",
+            "draws or focuses it, in no workspace, overview or switch, until [Windows::show]. Listed",
+            "with `hidden` set and no workspace or output; `focus` and `set_fullscreen` leave it",
+            "hidden. Hiding a hidden window changes nothing.",
+        ], optional: None, meta: Some((claim: None, shares: [], labels: [], effects: (2), track: None, staged: false, lifecycle: None, safe: None)), identity: None),
+    ], compact_id: None, meta: Some((claim: None, shares: [], labels: [], effects: (2), track: None, staged: false, lifecycle: None, safe: None))), crate_idx: 0),
+    InLine(level: (docs: [], crate_idx: 0, trait_name: "WwNiri", items: [
+        (id: 0, kind: Method(args: [], return_ty: Some(OutOfLine(type_idx: 39)), errors: None), multiplicity: Flat, since: None, ident: "info", docs: [
+            "niri version, ww_niri version, hostname.",
+        ], optional: None, meta: Some((claim: None, shares: [], labels: [], effects: (1), track: None, staged: false, lifecycle: None, safe: None)), identity: None),
+        (id: 1, kind: Trait(trait_idx: 11, omitted: None), multiplicity: Flat, since: None, ident: "windows", docs: [], optional: None, meta: None, identity: None),
+        (id: 2, kind: Trait(trait_idx: 6, omitted: None), multiplicity: Flat, since: None, ident: "outputs", docs: [], optional: None, meta: None, identity: None),
+        (id: 3, kind: Trait(trait_idx: 0, omitted: None), multiplicity: Flat, since: None, ident: "apps", docs: [], optional: None, meta: None, identity: None),
+        (id: 4, kind: Trait(trait_idx: 2, omitted: None), multiplicity: Array(index_type_idx: None), since: None, ident: "browsers", docs: [
+            "The browser slots, 0..count with the count from `browsers` in ww.kdl.",
+        ], optional: None, meta: None, identity: None),
+        (id: 5, kind: Trait(trait_idx: 5, omitted: None), multiplicity: Flat, since: None, ident: "media", docs: [], optional: None, meta: None, identity: None),
+        (id: 6, kind: Trait(trait_idx: 1, omitted: None), multiplicity: Flat, since: None, ident: "audio", docs: [], optional: None, meta: None, identity: None),
+        (id: 7, kind: Trait(trait_idx: 3, omitted: None), multiplicity: Flat, since: None, ident: "input", docs: [
+            "Pointer and keyboard, injected through kernel uinput devices as real devices.",
+        ], optional: None, meta: None, identity: None),
+        (id: 8, kind: Trait(trait_idx: 7, omitted: None), multiplicity: Flat, since: None, ident: "overlay", docs: [
+            "Items each client puts above the windows: covers, texts, a clock, notices, meters.",
+        ], optional: None, meta: None, identity: None),
+        (id: 9, kind: Stream(ty: OutOfLine(type_idx: 40), is_up: true), multiplicity: Flat, since: None, ident: "events", docs: [
+            "Windows, outputs, browsers and players coming and going, in order. After",
+            "[Event::Resync] the client lists again.",
+        ], optional: None, meta: None, identity: None),
+        (id: 10, kind: Mount(expects: None, presence_ty: OutOfLine(type_idx: 41)), multiplicity: Array(index_type_idx: None), since: None, ident: "ext", docs: [
+            "Other local programs\' APIs, by name, as `mount` lines of ww.kdl name them: each slot\'s",
+            "`presence` says whether its program is up, its `api` is that program\'s own API.",
+        ], optional: None, meta: None, identity: None),
+        (id: 11, kind: Keys(of: 10, key: OutOfLine(type_idx: 42), event_ty: Instance(type_idx: 43, args: [
+            Type(NumericAny(Base(UNib32))),
+            Type(OutOfLine(type_idx: 42)),
+        ])), multiplicity: Flat, since: None, ident: "ext_keys", docs: [
+            "Other local programs\' APIs, by name, as `mount` lines of ww.kdl name them: each slot\'s",
+            "`presence` says whether its program is up, its `api` is that program\'s own API.",
+        ], optional: None, meta: None, identity: None),
+    ], compact_id: None, meta: None), crate_idx: 0),
+], ext_crates: [
+    (crate_id: "ww_niri_api", version: (major: 0, minor: 1, patch: 2, pre: None, build: None)),
+    (crate_id: "exact_units", version: (major: 0, minor: 3, patch: 1, pre: None, build: None)),
+    (crate_id: "ww_api", version: (major: 0, minor: 27, patch: 0, pre: None, build: None)),
+    (crate_id: "ww_keyed", version: (major: 0, minor: 1, patch: 0, pre: None, build: None)),
+], root_omitted: None, wire: Some((line: 1, revision: 2)), ext_wire: Some([
+    Some((line: 1, revision: 2)),
+    None,
+    None,
+    Some((line: 1, revision: 0)),
+]), settings: None, moved_types: None, detail: None, short_name: None, bus: None)

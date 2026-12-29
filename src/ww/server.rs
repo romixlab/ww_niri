@@ -128,6 +128,10 @@ impl Server {
                 self.mark_changed_overlay_show_only();
                 return;
             }
+            Mark::Light => {
+                self.mark_changed_outputs_light();
+                return;
+            }
         };
         match event {
             EventOwned::PlayerAppeared(info) => {
@@ -165,6 +169,7 @@ impl Server {
         for id in self.players.ids() {
             self.mark_changed_media_players_playback_state([UNib32(id).into()]);
         }
+        self.mark_changed_outputs_light();
     }
 
     async fn window_op(
@@ -345,6 +350,29 @@ impl Server {
     ) -> RpcResult<Vec<ww_niri_api::OutputOwned>> {
         match call(&self.run, |host| host.outputs()).await {
             Some(outputs) => RpcResult::Ready(outputs),
+            None => Unimplemented.into(),
+        }
+    }
+
+    async fn get_outputs_light(
+        &mut self,
+        _cx: &mut Context<'_, impl EventOut>,
+    ) -> GetResult<ww_niri_api::Light, CommonError<'_>> {
+        match call(&self.run, |host| host.light()).await {
+            Some(light) => GetResult::Value(light),
+            None => Unimplemented.into(),
+        }
+    }
+
+    /// Lights every output, or makes them dark.
+    async fn outputs_set_lit(
+        &mut self,
+        _cx: &mut Context<'_, impl EventOut>,
+        lit: bool,
+    ) -> RpcResult<()> {
+        info!("ww: {} switches the outputs, lit: {lit}", self.peer);
+        match call(&self.run, move |host| host.set_lit(lit)).await {
+            Some(()) => RpcResult::Ready(()),
             None => Unimplemented.into(),
         }
     }

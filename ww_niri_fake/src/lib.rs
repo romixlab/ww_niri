@@ -44,7 +44,8 @@ pub use record::{Call, ErrorKind, Fail, FailError, METHODS};
 use tokio::sync::{watch, Notify};
 use wire_weaver_server::Fanout;
 use ww_niri_api::{
-    InfoOwned, InputErrorOwned, PointerPosition, ShowOnlyOwned, WindowError, WindowId, WindowOwned,
+    InfoOwned, InputErrorOwned, Light, PointerPosition, ShowOnlyOwned, WindowError, WindowId,
+    WindowOwned,
 };
 
 /// How the fake TV starts.
@@ -488,7 +489,23 @@ impl FakeTv {
         self.shared.with(|m| m.show_only())
     }
 
+    /// Whether the outputs are lit.
+    pub fn light(&self) -> Light {
+        self.shared.with(|m| m.light())
+    }
+
     // ---- changes made elsewhere ----
+
+    /// The outputs go dark or light up by niri's own action, not by a client: a bind, a key.
+    pub fn set_lit(&self, lit: bool) {
+        self.shared.with(|m| m.set_lit(lit));
+    }
+
+    /// The compositor's outputs are as after its start: lit, and switched by nobody since. Call it
+    /// while no client is connected, or with [FakeTv::restart_reporting_hash].
+    pub fn light_restarted(&self) {
+        self.shared.with(|m| m.light_restarted());
+    }
 
     /// Opens a window on a workspace of its own and shows it, as an app started on the TV would.
     pub fn open_window(&self, app_id: &str, title: &str) -> WindowId {

@@ -70,6 +70,8 @@ pub const METHODS: &[(&str, ErrorKind)] = &[
     ("windows.set_fullscreen", ErrorKind::Window),
     ("windows.hide", ErrorKind::Window),
     ("outputs.list", ErrorKind::None),
+    ("outputs.light", ErrorKind::Property),
+    ("outputs.set_lit", ErrorKind::None),
     ("apps.launch", ErrorKind::Launch),
     ("browsers.start", ErrorKind::Browser),
     ("browsers.open", ErrorKind::Browser),
