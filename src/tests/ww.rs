@@ -1,4 +1,5 @@
 use super::*;
+use crate::ww::overlay::volume::HeardOn;
 use crate::ww::WwHost;
 
 #[test]
@@ -896,7 +897,8 @@ fn volume_indicator_show_only_and_fills() {
             })
     };
 
-    f.niri_state().ww_volume_changed(45, false);
+    f.niri_state()
+        .ww_volume_changed(45, false, HeardOn::Speakers);
     let items = f.niri_state().overlay_list(1);
     assert_eq!(items.len(), 1);
     let volume = &items[0];
@@ -915,7 +917,8 @@ fn volume_indicator_show_only_and_fills() {
     }
     assert!(lit(&shown), "the indicator is drawn top right");
     // Another change renews the same item.
-    f.niri_state().ww_volume_changed(45, true);
+    f.niri_state()
+        .ww_volume_changed(45, true, HeardOn::Speakers);
     let again = f.niri_state().overlay_list(1);
     assert_eq!((again.len(), again[0].id), (1, volume.id));
 

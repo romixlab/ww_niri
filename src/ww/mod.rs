@@ -366,7 +366,9 @@ fn show_volume(
     let res = scheduler.schedule(async move {
         while levels.recv().await.is_ok() {
             let Some(sink) = audio.sink() else { continue };
-            event_loop.insert_idle(move |state| state.ww_volume_changed(sink.volume, sink.muted));
+            let on = overlay::volume::HeardOn::of(&sink.name);
+            event_loop
+                .insert_idle(move |state| state.ww_volume_changed(sink.volume, sink.muted, on));
         }
     });
     if let Err(err) = res {
