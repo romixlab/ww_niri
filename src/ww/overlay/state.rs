@@ -65,15 +65,18 @@ impl State {
     /// The default sink's volume or mute changed: the volume indicator shows it, for
     /// [volume::LASTS] from now.
     pub(crate) fn ww_volume_changed(&mut self, percent: u16, muted: bool) {
-        let item = self.niri.ww.config().volume_indicator.item(percent, muted);
+        let indicator = &self.niri.ww.config().volume_indicator;
+        let item = indicator.item(percent, muted);
+        let reading = indicator.reading(percent);
         let target = match &item.place.on {
             ww_niri_api::SurfaceOwned::Output(name) => Target::Output(name.clone()),
             _ => unreachable!("the indicator is on an output"),
         };
         let until = Instant::now() + volume::LASTS;
         let res = self.ww_overlay_put(volume::OWNER, volume::KEY, target, item, Some(until));
-        if let Err(err) = res {
-            warn!("ww: error showing the volume indicator: {err:?}");
+        match res {
+            Ok(id) => self.niri.ww.overlay.set_reading(id.0, reading),
+            Err(err) => warn!("ww: error showing the volume indicator: {err:?}"),
         }
     }
 

@@ -4,6 +4,10 @@ Changes of ww_niri on top of upstream niri. Upstream's own changes are in its re
 
 ## [Unreleased]
 
+### Added
+
+- `ww.kdl`: `volume-indicator range-lu=50` shows the volume in LU, as Pult does; without it percent (P2618#29dec-1038).
+
 ## [26.27.0] - 2026-12-29
 
 ### Added

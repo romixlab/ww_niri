@@ -450,7 +450,13 @@ fn bench_on(
         let bind = {
             let (handle, scheduler, services) =
                 (handle.clone(), scheduler.clone(), services.clone());
-            move |addr| super::serve::bind(&handle, &scheduler, &services, addr).unwrap()
+            // A free port is found for UDP; for TCP another test may have the same number.
+            move |addr: SocketAddr| loop {
+                match super::serve::bind(&handle, &scheduler, &services, addr) {
+                    Err(err) if addr.port() == 0 && is_taken(&err) => {}
+                    bound => break bound.unwrap(),
+                }
+            }
         };
         let mut bound = vec![bind("127.0.0.1:0".parse().unwrap())];
         let addr = bound[0].local_addr();
@@ -513,6 +519,12 @@ fn bench_on(
         ctl: ctl_tx,
         thread,
     }
+}
+
+/// The number is another's already.
+fn is_taken(err: &anyhow::Error) -> bool {
+    let io = err.downcast_ref::<std::io::Error>();
+    io.is_some_and(|err| err.kind() == std::io::ErrorKind::AddrInUse)
 }
 
 impl Bench {

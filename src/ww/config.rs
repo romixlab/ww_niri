@@ -10,13 +10,14 @@
 //! mount "hub" "unix:$XDG_RUNTIME_DIR/pult/hub.sock"
 //! browsers 3
 //! browser 1 owner="Roman" user-agent="Mozilla/5.0 (SMART-TV; Linux; Tizen 6.0) AppleWebKit/538.1 (KHTML, like Gecko) Version/6.0 TV Safari/538.1"
-//! volume-indicator anchor="top-right" dx=-40 dy=40 output="HDMI-A-1" label="Громкость" muted-label="Без звука"
+//! volume-indicator anchor="top-right" dx=-40 dy=40 output="HDMI-A-1" label="Громкость" muted-label="Без звука" range-lu=50
 //! backgrounds "/home/tv/backgrounds"
 //! ```
 //!
 //! `volume-indicator` places ww_niri's own volume item (docs/ww/Overlay.md); each property may be
-//! left out, the line too: top right, 40 px in, on the focused output. `backgrounds` is the folder
-//! of the overlay's fill images, `backgrounds` next to `ww.kdl` when left out.
+//! left out, the line too: top right, 40 px in, on the focused output. `range-lu` (20 to 90) shows
+//! the volume in LU, that many up to the sink's 100 %; without it in percent. `backgrounds` is the
+//! folder of the overlay's fill images, `backgrounds` next to `ww.kdl` when left out.
 //!
 //! A `browser N` line belongs to slot `N` (below the `browsers` count): `owner` names the person
 //! whose sign-ins the slot's profile keeps, and `user-agent` is the user agent its Firefox sends
@@ -42,7 +43,7 @@ use ww_dns_sd::InstanceName;
 use ww_niri_api::{Anchor, ITEM_TEXT_LEN_MAX, OWNER_LEN_MAX, USER_AGENT_LEN_MAX};
 
 use super::interfaces::Interfaces;
-use super::overlay::volume::Indicator;
+use super::overlay::volume::{Indicator, RANGES};
 
 /// Browser slots when `ww.kdl` doesn't say.
 pub const DEFAULT_BROWSERS: u8 = 2;
@@ -151,6 +152,8 @@ struct RawVolume {
     output: Option<String>,
     #[knuffel(property)]
     label: Option<String>,
+    #[knuffel(property)]
+    range_lu: Option<u8>,
     #[knuffel(property(name = "muted-label"))]
     muted_label: Option<String>,
 }
@@ -175,6 +178,13 @@ impl RawVolume {
         }
         if let Some(label) = self.muted_label {
             indicator.muted_label = text("muted-label", label)?;
+        }
+        if let Some(range) = self.range_lu {
+            if !RANGES.contains(&range) {
+                let (least, most) = (RANGES.start(), RANGES.end());
+                bail!("volume-indicator: range-lu {range} is not {least} to {most}");
+            }
+            indicator.range = Some(range);
         }
         Ok(indicator)
     }
@@ -552,13 +562,14 @@ mod tests {
     #[test]
     fn volume_indicator_and_backgrounds() {
         let text = "volume-indicator anchor=\"bottom-left\" dy=-60 output=\"HDMI-A-1\" \
-                    label=\"Громкость\"\nbackgrounds \"/srv/bg\"\n";
+                    label=\"Громкость\" range-lu=50\nbackgrounds \"/srv/bg\"\n";
         let config = WwConfig::parse("ww.kdl", text).unwrap();
         let want = Indicator {
             anchor: Anchor::BottomLeft,
             dy: -60,
             output: Some("HDMI-A-1".to_owned()),
             label: "Громкость".to_owned(),
+            range: Some(50),
             ..Indicator::default()
         };
         assert_eq!(config.volume_indicator, want);
@@ -566,6 +577,8 @@ mod tests {
         for text in [
             "volume-indicator anchor=\"middle\"",
             "volume-indicator label=\" \"",
+            "volume-indicator range-lu=0",
+            "volume-indicator range-lu=91",
             "volume-indicator colour=\"red\"",
         ] {
             assert!(WwConfig::parse("ww.kdl", text).is_err(), "{text}");

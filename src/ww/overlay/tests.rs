@@ -71,6 +71,7 @@ fn look(content: ContentOwned, until: Option<Instant>) -> Look {
         priority: 0,
         at: At::Fill,
         content,
+        reading: None,
         backdrop: BackdropOwned::default(),
         image: None,
         until,

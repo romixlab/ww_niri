@@ -225,7 +225,11 @@ fn wants(look: &Look, now: Instant) -> Vec<Want> {
         }
         ContentOwned::Meter { label, percent } => {
             wants.push(Want::new(label.clone(), NOTICE_TITLE));
-            wants.push(Want::new(meter_bar(*percent), METER_BAR));
+            let bar = match look.reading {
+                Some(reading) => bar(reading.tenths(), reading),
+                None => meter_bar(*percent),
+            };
+            wants.push(Want::new(bar, METER_BAR));
         }
         // Refused at `put`.
         ContentOwned::Unknown(_) => {}
@@ -237,9 +241,14 @@ fn wants(look: &Look, now: Instant) -> Vec<Want> {
 /// percent.
 fn meter_bar(percent: u16) -> String {
     let filled = (percent.min(100) * METER_BLOCKS + 50) / 100;
+    bar(filled, format_args!("{percent} %"))
+}
+
+/// A bar with `filled` of its [METER_BLOCKS] blocks filled, then `says`.
+fn bar(filled: u16, says: impl std::fmt::Display) -> String {
     let mut bar = "\u{25A0}".repeat(usize::from(filled));
     bar.push_str(&"\u{25A1}".repeat(usize::from(METER_BLOCKS - filled)));
-    format!("{bar}  {percent} %")
+    format!("{bar}  {says}")
 }
 
 /// `HH:MM` in the local time zone.
@@ -718,6 +727,29 @@ mod tests {
         assert_eq!(bar(44), "■■■■□□□□□□  44 %");
         assert_eq!(bar(45), "■■■■■□□□□□  45 %");
         assert_eq!(bar(150), "■■■■■■■■■■  150 %");
+    }
+
+    #[test]
+    fn a_reading_takes_the_place_of_the_percent() {
+        let content = ContentOwned::Meter {
+            label: "Volume".to_owned(),
+            percent: 50,
+        };
+        let mut overlay = crate::ww::overlay::Overlay::default();
+        let indicator = crate::ww::overlay::volume::Indicator {
+            range: Some(50),
+            ..Default::default()
+        };
+        let item = indicator.item(50, false);
+        assert_eq!(item.content, content, "clients read the sink's percent");
+        let target = crate::ww::overlay::Target::Output(None);
+        let id = overlay.put(0, "volume", target, item, None).unwrap();
+        overlay.set_reading(id, indicator.reading(50));
+        let look = overlay.on_output("A", true).pop().expect("the indicator");
+        let lines: Vec<_> = (wants(&look, Instant::now()).into_iter())
+            .map(|want| want.text)
+            .collect();
+        assert_eq!(lines, ["Volume", "■■■■■■□□□□  32 LU"]);
     }
 
     #[test]
