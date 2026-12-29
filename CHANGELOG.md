@@ -4,6 +4,8 @@ Changes of ww_niri on top of upstream niri. Upstream's own changes are in its re
 
 ## [Unreleased]
 
+## [26.27.0] - 2026-12-29
+
 ### Added
 
 - `outputs.light` tells whether the outputs are lit, `outputs.set_lit` switches them; wire w1.2 (P2618#29dec-1009).
