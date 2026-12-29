@@ -744,7 +744,10 @@ mod tests {
         assert_eq!(item.content, content, "clients read the sink's percent");
         let target = crate::ww::overlay::Target::Output(None);
         let id = overlay.put(0, "volume", target, item, None).unwrap();
-        overlay.set_reading(id, indicator.reading(50));
+        overlay.set_reading(
+            id,
+            indicator.reading(50, crate::ww::overlay::volume::HeardOn::Speakers),
+        );
         let look = overlay.on_output("A", true).pop().expect("the indicator");
         let lines: Vec<_> = (wants(&look, Instant::now()).into_iter())
             .map(|want| want.text)

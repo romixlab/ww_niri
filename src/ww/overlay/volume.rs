@@ -24,6 +24,28 @@ pub const UNIT_LEN_MAX: usize = 16;
 /// Its priority, in the band of status of what plays.
 const PRIORITY: u8 = 224;
 
+/// What the default sink plays on, which says how its volume is shown.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum HeardOn {
+    /// The TV's own output: `range-lu` holds for it.
+    Speakers,
+    /// Bluetooth headphones, alone or together with the speakers: always percent, because
+    /// `range-lu` was measured for the speakers.
+    Headphones,
+}
+
+impl HeardOn {
+    /// By the sink's name: PipeWire's Bluetooth sinks, and the one `pult_hub` makes to play on
+    /// headphones and speakers together.
+    pub fn of(sink: &str) -> Self {
+        if sink.starts_with("bluez_output.") || sink == "pult_both" {
+            Self::Headphones
+        } else {
+            Self::Speakers
+        }
+    }
+}
+
 /// Where the indicator sits and what it says, from `ww.kdl`.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Indicator {
@@ -100,9 +122,10 @@ impl Default for Indicator {
 }
 
 impl Indicator {
-    /// What it says for a sink at `volume` percent; `None`: the percent.
-    pub fn reading(&self, volume: u16) -> Option<Reading> {
+    /// What it says for a sink at `volume` percent, heard `on`; `None`: the percent.
+    pub fn reading(&self, volume: u16, on: HeardOn) -> Option<Reading> {
         self.range
+            .filter(|_| on == HeardOn::Speakers)
             .map(|range| Reading::of(volume, range, &self.unit))
     }
 
@@ -165,19 +188,42 @@ mod tests {
             (150, 61),
         ];
         for (sink, number) in table {
-            let reading = indicator.reading(sink).unwrap();
+            let reading = indicator.reading(sink, HeardOn::Speakers).unwrap();
             assert_eq!(reading.number, number, "the sink at {sink} %");
         }
-        let boost = indicator.reading(150).unwrap();
+        let boost = indicator.reading(150, HeardOn::Speakers).unwrap();
         assert_eq!((boost.tenths(), boost.to_string()), (10, "61 LU".into()));
-        assert_eq!(Indicator::default().reading(50), None);
+        assert_eq!(Indicator::default().reading(50, HeardOn::Speakers), None);
         let at_seat = Indicator {
             range: Some(78),
             unit: "дБА".to_owned(),
             ..Indicator::default()
         };
-        let reading = at_seat.reading(50).unwrap();
-        assert_eq!((reading.tenths(), reading.to_string()), (8, "60 дБА".into()));
+        let reading = at_seat.reading(50, HeardOn::Speakers).unwrap();
+        assert_eq!(
+            (reading.tenths(), reading.to_string()),
+            (8, "60 дБА".into())
+        );
+    }
+
+    #[test]
+    fn headphones_are_shown_in_percent() {
+        let indicator = Indicator {
+            range: Some(50),
+            ..Indicator::default()
+        };
+        for (sink, on) in [
+            ("bluez_output.AA_BB_CC_DD_EE_FF.1", HeardOn::Headphones),
+            ("pult_both", HeardOn::Headphones),
+            (
+                "alsa_output.pci-0000_00_1f.3.hdmi-stereo",
+                HeardOn::Speakers,
+            ),
+        ] {
+            assert_eq!(HeardOn::of(sink), on, "{sink}");
+            let in_percent = indicator.reading(40, on).is_none();
+            assert_eq!(in_percent, on == HeardOn::Headphones, "{sink}");
+        }
     }
 
     #[test]

@@ -4,6 +4,10 @@ Changes of ww_niri on top of upstream niri. Upstream's own changes are in its re
 
 ## [Unreleased]
 
+### Changed
+
+- The volume of Bluetooth headphones shows in percent, also with `range-lu`, which is the speakers' (P2618#29dec-1629).
+
 ## [26.29.0] - 2026-12-29
 
 ### Added
