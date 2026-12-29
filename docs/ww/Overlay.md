@@ -92,7 +92,7 @@ Its place is the `volume-indicator` line of `ww.kdl`, each property optional:
 volume-indicator anchor="top-right" dx=-40 dy=40 output="HDMI-A-1" label="Громкость" muted-label="Без звука" range-lu=50
 ```
 
-`range-lu` (20 to 90) shows the volume in LU instead of percent, so that equal steps sound equal: 0 is silence, the range is the sink at 100 %, a boost goes above it. With 50 the sink at 50 % is `32 LU`. Give it the `volume_range_lu` of `pult_hub`, and the TV and the phone show the same number. The item's `percent`, as `list` answers it, stays the sink's.
+`range-lu` (20 to 100) shows the volume in LU instead of percent, so that equal steps sound equal: 0 is silence, the range is the sink at 100 %, a boost goes above it. With 50 the sink at 50 % is `32 LU`. Give it the `volume_range_lu` of `pult_hub`, and the TV and the phone show the same number. `unit="dB"` or `unit="дБ"` (up to 16 bytes) puts another unit behind the number: give it when `pult_hub` has `volume_unit = "db"`, the measured sound pressure level at the seat. The item's `percent`, as `list` answers it, stays the sink's.
 
 Without the line it is top right, 40 px in from both edges, on the focused output.
 
