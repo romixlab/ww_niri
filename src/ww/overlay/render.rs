@@ -225,7 +225,7 @@ fn wants(look: &Look, now: Instant) -> Vec<Want> {
         }
         ContentOwned::Meter { label, percent } => {
             wants.push(Want::new(label.clone(), NOTICE_TITLE));
-            let bar = match look.reading {
+            let bar = match &look.reading {
                 Some(reading) => bar(reading.tenths(), reading),
                 None => meter_bar(*percent),
             };

@@ -41,7 +41,7 @@ pub struct Look {
     pub priority: u8,
     pub at: At,
     pub content: ContentOwned,
-    /// What a meter says instead of its percent: ww_niri's own volume in LU.
+    /// What a meter says instead of its percent: ww_niri's own volume in LU or dB.
     pub reading: Option<volume::Reading>,
     pub backdrop: BackdropOwned,
     /// The fill's image, read when the item was put.

@@ -15,9 +15,10 @@
 //! ```
 //!
 //! `volume-indicator` places ww_niri's own volume item (docs/ww/Overlay.md); each property may be
-//! left out, the line too: top right, 40 px in, on the focused output. `range-lu` (20 to 90) shows
-//! the volume in LU, that many up to the sink's 100 %; without it in percent. `backgrounds` is the
-//! folder of the overlay's fill images, `backgrounds` next to `ww.kdl` when left out.
+//! left out, the line too: top right, 40 px in, on the focused output. `range-lu` (20 to 100)
+//! shows the volume in LU, that many up to the sink's 100 %; without it in percent. `unit="dBA"`
+//! puts another unit behind that number. `backgrounds` is the folder of the overlay's fill images,
+//! `backgrounds` next to `ww.kdl` when left out.
 //!
 //! A `browser N` line belongs to slot `N` (below the `browsers` count): `owner` names the person
 //! whose sign-ins the slot's profile keeps, and `user-agent` is the user agent its Firefox sends
@@ -43,7 +44,7 @@ use ww_dns_sd::InstanceName;
 use ww_niri_api::{Anchor, ITEM_TEXT_LEN_MAX, OWNER_LEN_MAX, USER_AGENT_LEN_MAX};
 
 use super::interfaces::Interfaces;
-use super::overlay::volume::{Indicator, RANGES};
+use super::overlay::volume::{Indicator, RANGES, UNIT_LEN_MAX};
 
 /// Browser slots when `ww.kdl` doesn't say.
 pub const DEFAULT_BROWSERS: u8 = 2;
@@ -154,6 +155,8 @@ struct RawVolume {
     label: Option<String>,
     #[knuffel(property)]
     range_lu: Option<u8>,
+    #[knuffel(property)]
+    unit: Option<String>,
     #[knuffel(property(name = "muted-label"))]
     muted_label: Option<String>,
 }
@@ -185,6 +188,15 @@ impl RawVolume {
                 bail!("volume-indicator: range-lu {range} is not {least} to {most}");
             }
             indicator.range = Some(range);
+        }
+        if let Some(unit) = self.unit {
+            if indicator.range.is_none() {
+                bail!("volume-indicator: unit needs range-lu; the volume is in percent without it");
+            }
+            if unit.trim().is_empty() || unit.len() > UNIT_LEN_MAX {
+                bail!("volume-indicator: unit is empty or longer than {UNIT_LEN_MAX} bytes");
+            }
+            indicator.unit = unit;
         }
         Ok(indicator)
     }
@@ -574,11 +586,19 @@ mod tests {
         };
         assert_eq!(config.volume_indicator, want);
         assert_eq!(config.backgrounds, Some(PathBuf::from("/srv/bg")));
+        let text = "volume-indicator range-lu=100 unit=\"дБА\"";
+        let indicator = WwConfig::parse("ww.kdl", text).unwrap().volume_indicator;
+        assert_eq!(
+            (indicator.range, indicator.unit.as_str()),
+            (Some(100), "дБА")
+        );
         for text in [
             "volume-indicator anchor=\"middle\"",
             "volume-indicator label=\" \"",
             "volume-indicator range-lu=0",
-            "volume-indicator range-lu=91",
+            "volume-indicator range-lu=101",
+            "volume-indicator unit=\"dB\"",
+            "volume-indicator range-lu=50 unit=\"\"",
             "volume-indicator colour=\"red\"",
         ] {
             assert!(WwConfig::parse("ww.kdl", text).is_err(), "{text}");
