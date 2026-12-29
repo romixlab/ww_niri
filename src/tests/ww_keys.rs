@@ -372,3 +372,52 @@ fn niri_and_the_modifiers_keep_their_keys() {
         assert_eq!(keys::resolve(vec![claim((key, &[]))]), Err(want), "{key}");
     }
 }
+
+/// A box whose power key switches the outputs by a bind: the press itself leaves dark ones dark,
+/// so that the bind sees them as they were. Every other key lights them.
+#[test]
+fn a_bound_power_key_leaves_dark_outputs_to_its_bind() {
+    let lit_after = |config: &str, key: &str| {
+        let mut f = Fixture::with_config(Config::parse_mem(config).unwrap());
+        f.add_output(1, (1920, 1080));
+        let (player, player_surface) = open(&mut f, "mpv", true);
+        let mut tv = Tv {
+            f,
+            player,
+            player_surface,
+        };
+        tv.f.niri_state().set_lit(false);
+        tv.key(key, KeyState::Pressed);
+        let light = tv.f.niri_state().light();
+        assert!(!light.since_start, "somebody switched them");
+        light.lit
+    };
+    let bound =
+        "input {\n disable-power-key-handling\n}\nbinds {\n XF86PowerOff { focus-column-left; }\n}";
+    let unbound = "input {\n disable-power-key-handling\n}";
+    assert!(!lit_after(bound, "POWR"));
+    assert!(lit_after(bound, "AC01"));
+    assert!(lit_after(unbound, "POWR"));
+}
+
+#[test]
+fn the_observers_hear_each_change_of_the_light_once() {
+    let mut f = Fixture::new();
+    let light = f.niri_state().light();
+    assert_eq!((light.lit, light.since_start), (true, true));
+    let marks = f.niri().ww.services().hub.subscribe_marks();
+    let changes = |f: &mut Fixture| {
+        f.niri_state().refresh_and_flush_clients();
+        std::iter::from_fn(|| marks.try_recv().ok())
+            .filter(|mark| matches!(mark, crate::ww::hub::Mark::Light))
+            .count()
+    };
+    changes(&mut f);
+    assert_eq!(changes(&mut f), 0);
+    f.niri_state().set_lit(false);
+    assert_eq!(changes(&mut f), 1);
+    f.niri_state().set_lit(false);
+    assert_eq!(changes(&mut f), 0, "dark already");
+    f.niri_state().set_lit(true);
+    assert_eq!(changes(&mut f), 1);
+}

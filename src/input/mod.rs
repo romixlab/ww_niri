@@ -151,6 +151,25 @@ enum ShouldInterceptResult {
 }
 
 impl State {
+    /// Whether `event` is the power key and the config binds it: the bind then decides about the
+    /// monitors. Were they powered on first, a bind that switches them would always see them on.
+    fn is_bound_power_key<I: InputBackend>(&self, event: &InputEvent<I>) -> bool {
+        let InputEvent::Keyboard { event } = event else {
+            return false;
+        };
+        if event.key_code().raw() != POWER_KEYCODE {
+            return false;
+        }
+        let config = self.niri.config.borrow();
+        let power_off = Trigger::Keysym(Keysym::XF86_PowerOff);
+        config.input.disable_power_key_handling
+            && config
+                .binds
+                .0
+                .iter()
+                .any(|bind| bind.key.trigger == power_off)
+    }
+
     pub fn process_input_event<I: InputBackend + 'static>(&mut self, event: InputEvent<I>)
     where
         I::Device: 'static, // Needed for downcasting.
@@ -167,7 +186,7 @@ impl State {
             }
         } else {
             // Power on monitors if they were off.
-            if should_activate_monitors(&event) {
+            if should_activate_monitors(&event) && !self.is_bound_power_key(&event) {
                 self.niri.activate_monitors(&mut self.backend);
 
                 // Notify the idle-notifier of activity only if we're also powering on the
@@ -5226,6 +5245,9 @@ fn modifiers_from_state(mods: ModifiersState) -> Modifiers {
     }
     modifiers
 }
+
+/// The power key: evdev's `KEY_POWER`, 116, in xkb's numbering.
+const POWER_KEYCODE: u32 = 116 + 8;
 
 fn should_activate_monitors<I: InputBackend>(event: &InputEvent<I>) -> bool {
     match event {

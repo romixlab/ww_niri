@@ -10,6 +10,10 @@ Changes of ww_niri on top of upstream niri. Upstream's own changes are in its re
 - `ww_niri_client`: `Snapshot::light` and `Tv::outputs`; `ww_niri_fake`: `light`, `set_lit`, `light_restarted` (P2618#29dec-1009).
 - `wwn outputs on` and `wwn outputs off` light the TV's outputs or make them dark (P2618#29dec-1009).
 
+### Changed
+
+- A power key with its own bind no longer lights dark outputs by itself: its bind decides (P2618#29dec-1009).
+
 ## [26.26.0] - 2026-12-28
 
 ### Added
