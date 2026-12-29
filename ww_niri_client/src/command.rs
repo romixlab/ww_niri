@@ -136,6 +136,8 @@ pub enum Command {
     OverlayDismiss(ItemId),
     /// Draws only the overlay items the filter matches, for every client; `None`: all.
     OverlayShowOnly(Option<ShowOnlyOwned>),
+    /// Lights the outputs, or makes them dark.
+    SetLit(bool),
 }
 
 /// Which resource a command drives: commands of one lane go one at a time, in order.
@@ -153,6 +155,7 @@ pub(crate) enum Lane {
     Dismiss,
     ShowOnly,
     Claims,
+    Light,
 }
 
 impl Command {
@@ -188,6 +191,7 @@ impl Command {
             Command::OverlayDismiss(_) => Lane::Dismiss,
             Command::OverlayShowOnly(_) => Lane::ShowOnly,
             Command::ClaimKeys { .. } => Lane::Claims,
+            Command::SetLit(_) => Lane::Light,
         }
     }
 
@@ -240,6 +244,10 @@ impl Command {
             },
             (Command::SetVolume(v), Command::SetVolume(n)) => {
                 *v = n;
+                Ok(())
+            }
+            (Command::SetLit(l), Command::SetLit(n)) => {
+                *l = n;
                 Ok(())
             }
             (Command::SetMuted(m), Command::SetMuted(n)) => {
@@ -330,12 +338,9 @@ async fn execute_unit(
 ) -> Result<(), TvError> {
     match command {
         Command::Playback { target, action } => playback(client, *target, *action).await,
-        Command::SetVolume(percent) => {
-            let volume =
-                Volume::try_new(*percent).map_err(|_e| TvError::BadArgument { what: "volume" })?;
-            Ok(client.audio().write_volume(volume).write().await?)
+        Command::SetVolume(_) | Command::SetMuted(_) | Command::SetLit(_) => {
+            sound_and_light(client, command).await
         }
-        Command::SetMuted(on) => Ok(client.audio().write_muted(*on).write().await?),
         Command::OverlayShowOnly(filter) => Ok(client
             .overlay()
             .write_show_only(filter.clone())
@@ -355,6 +360,19 @@ async fn execute_unit(
             Lane::Slot(slot) => browser(client, slot, command).await,
             _ => pointer(client, command, hold).await,
         },
+    }
+}
+
+async fn sound_and_light(client: &NiriClient, command: &Command) -> Result<(), TvError> {
+    match command {
+        Command::SetVolume(percent) => {
+            let volume =
+                Volume::try_new(*percent).map_err(|_e| TvError::BadArgument { what: "volume" })?;
+            Ok(client.audio().write_volume(volume).write().await?)
+        }
+        Command::SetMuted(on) => Ok(client.audio().write_muted(*on).write().await?),
+        Command::SetLit(lit) => Ok(client.outputs().set_lit(*lit).call().await?),
+        other => unreachable!("{other:?} switches neither the sound nor the outputs"),
     }
 }
 

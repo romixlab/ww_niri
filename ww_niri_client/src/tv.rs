@@ -273,6 +273,10 @@ impl Tv {
         }
     }
 
+    pub fn outputs(&self) -> OutputCalls<'_> {
+        OutputCalls { tv: self }
+    }
+
     pub fn audio(&self) -> AudioCalls<'_> {
         AudioCalls { tv: self }
     }
@@ -462,6 +466,19 @@ impl AudioCalls<'_> {
         /// Percent, 0 to 150; latest-wins while a call is in flight.
         fn set_volume(&self, percent: u16) => Command::SetVolume(percent);
         fn set_muted(&self, on: bool) => Command::SetMuted(on);
+    }
+}
+
+/// The TV's outputs.
+pub struct OutputCalls<'a> {
+    tv: &'a Tv,
+}
+
+impl OutputCalls<'_> {
+    calls! {
+        /// Lights every output, or makes them dark; [Snapshot::light] follows. Latest-wins while a
+        /// call is in flight.
+        fn set_lit(&self, lit: bool) => Command::SetLit(lit);
     }
 }
 

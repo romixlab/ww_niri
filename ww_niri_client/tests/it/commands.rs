@@ -7,7 +7,7 @@ use ww_niri_api::{BrowserErrorOwned, Button, Modifiers, Point};
 use ww_niri_client::{Command, TvError};
 use ww_niri_fake::{ClockMode, Fail, FakeTv, InputEntry, Options, ReleasedBy};
 
-use super::{config, connect, fake, run, soon, until_fake};
+use super::{config, connect, fake, run, soon, until, until_fake};
 
 fn calls_of(fake: &FakeTv, method: &str) -> Vec<String> {
     fake.calls()
@@ -422,5 +422,31 @@ fn claims_end_unless_renewed() {
         assert!(!fake.press_key("Menu").unwrap());
         let too_long = Duration::from_secs(61);
         assert!(tv.keyboard().claim_keys(claims, too_long).await.is_err());
+    });
+}
+
+#[test]
+fn the_light_of_the_outputs_follows_clients_keys_and_a_restart() {
+    let fake = fake();
+    run(async {
+        let tv = connect(&fake).await;
+        let (at_start, dark, lit) = ((true, true), (false, false), (true, false));
+        let light_is = async |want| {
+            until(&tv, "the light", |s| {
+                s.light.map(|l| (l.lit, l.since_start)) == Some(want)
+            })
+            .await;
+        };
+        light_is(at_start).await;
+        tv.outputs().set_lit(false).await.unwrap();
+        light_is(dark).await;
+        fake.press_key("XF86PowerOff").unwrap();
+        light_is(dark).await;
+        fake.press_key("Up").unwrap();
+        light_is(lit).await;
+        fake.set_lit(false);
+        light_is(dark).await;
+        fake.light_restarted();
+        light_is(at_start).await;
     });
 }

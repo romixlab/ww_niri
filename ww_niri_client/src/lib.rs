@@ -42,8 +42,8 @@ pub use motion::{MotionAddress, MotionSender};
 pub use queue::Failed;
 pub use snapshot::{AudioState, ConnectionState, Playback, PlayerState, SlotState, Snapshot};
 pub use tv::{
-    AudioCalls, KeyboardCalls, OverlayCalls, PlaybackCalls, PointerCalls, SlotCalls, Tv,
-    WindowCalls,
+    AudioCalls, KeyboardCalls, OutputCalls, OverlayCalls, PlaybackCalls, PointerCalls, SlotCalls,
+    Tv, WindowCalls,
 };
 pub use wire_weaver::ww_api::mount::MountPresenceOwned;
 pub use wire_weaver_client::{Backoff, ClientLine, KeepTrying, MountView};

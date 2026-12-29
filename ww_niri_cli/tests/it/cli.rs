@@ -197,6 +197,17 @@ fn launch_answers_a_pid() {
 }
 
 #[test]
+fn outputs_go_dark_and_light_up() {
+    run(async {
+        let fake = fake();
+        for (verb, lit) in [("off", false), ("on", true)] {
+            wwn(&fake, &["outputs", verb]).await.unwrap();
+            assert_eq!(fake.light().lit, lit);
+        }
+    });
+}
+
+#[test]
 fn windows_and_outputs_list_without_error() {
     let fake = fake();
     run(async {
