@@ -6,7 +6,7 @@ Changes of ww_niri on top of upstream niri. Upstream's own changes are in its re
 
 ### Added
 
-- `ww.kdl`: `volume-indicator unit="дБ"` names the unit behind the number of `range-lu`, which goes up to 100 (P2618#29dec-1314).
+- `ww.kdl`: `volume-indicator unit="дБА"` names the unit behind the number of `range-lu`, which goes up to 100 (P2618#29dec-1314).
 
 ## [26.28.0] - 2026-12-29
 

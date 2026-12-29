@@ -173,11 +173,11 @@ mod tests {
         assert_eq!(Indicator::default().reading(50), None);
         let at_seat = Indicator {
             range: Some(78),
-            unit: "дБ".to_owned(),
+            unit: "дБА".to_owned(),
             ..Indicator::default()
         };
         let reading = at_seat.reading(50).unwrap();
-        assert_eq!((reading.tenths(), reading.to_string()), (8, "60 дБ".into()));
+        assert_eq!((reading.tenths(), reading.to_string()), (8, "60 дБА".into()));
     }
 
     #[test]

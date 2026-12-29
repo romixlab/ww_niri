@@ -16,7 +16,7 @@
 //!
 //! `volume-indicator` places ww_niri's own volume item (docs/ww/Overlay.md); each property may be
 //! left out, the line too: top right, 40 px in, on the focused output. `range-lu` (20 to 100)
-//! shows the volume in LU, that many up to the sink's 100 %; without it in percent. `unit="dB"`
+//! shows the volume in LU, that many up to the sink's 100 %; without it in percent. `unit="dBA"`
 //! puts another unit behind that number. `backgrounds` is the folder of the overlay's fill images,
 //! `backgrounds` next to `ww.kdl` when left out.
 //!
@@ -586,11 +586,11 @@ mod tests {
         };
         assert_eq!(config.volume_indicator, want);
         assert_eq!(config.backgrounds, Some(PathBuf::from("/srv/bg")));
-        let text = "volume-indicator range-lu=100 unit=\"дБ\"";
+        let text = "volume-indicator range-lu=100 unit=\"дБА\"";
         let indicator = WwConfig::parse("ww.kdl", text).unwrap().volume_indicator;
         assert_eq!(
             (indicator.range, indicator.unit.as_str()),
-            (Some(100), "дБ")
+            (Some(100), "дБА")
         );
         for text in [
             "volume-indicator anchor=\"middle\"",
