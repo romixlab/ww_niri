@@ -13,8 +13,8 @@ use tokio::task::JoinHandle;
 use wire_weaver_client::observe::{ObserveEvent, on_change};
 use wire_weaver_client::{ConnectionEvent, StreamError};
 use ww_niri_api::{
-    BrowserStateOwned, EventOwned, ItemEnd, ItemId, PlaybackStateOwned, PlayerId, PlayerInfoOwned,
-    PointerPosition, SinkOwned,
+    BrowserStateOwned, EventOwned, ItemEnd, ItemId, Light, PlaybackStateOwned, PlayerId,
+    PlayerInfoOwned, PointerPosition, SinkOwned,
 };
 
 use crate::api::NiriClient;
@@ -200,6 +200,7 @@ enum Update {
     Muted(bool),
     Sink(SinkOwned),
     Pointer(PointerPosition),
+    Light(Light),
     Slot(u8, BrowserStateOwned),
     SlotPlayback(u8, PlaybackStateOwned),
     PlayerPlayback(PlayerId, PlaybackStateOwned),
@@ -322,6 +323,12 @@ impl Session<'_> {
             tx,
             |v| Update::Pointer(v)
         ));
+        // A TV older than w1.2 refuses it, and everything else works: a link that went shows below.
+        let light = c.outputs().observe_light(on_change(Duration::ZERO));
+        if let Ok(observer) = light.subscribe().await {
+            self.tasks
+                .push(forward!(observer, tx, |v| Update::Light(v)));
+        }
 
         let indices: Vec<u32> = (c.browsers_valid_indices().read().await?.iter())
             .take(SLOTS_MAX)
@@ -392,6 +399,7 @@ impl Session<'_> {
             Update::Muted(m) => s.audio.muted = Some(m),
             Update::Sink(sink) => s.audio.sink = Some(sink),
             Update::Pointer(p) => s.pointer = Some(p),
+            Update::Light(light) => s.light = Some(light),
             Update::Slot(i, state) => {
                 if let Some(slot) = s.slots.iter_mut().find(|x| x.index == i) {
                     slot.state = Some(state);

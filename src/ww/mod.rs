@@ -28,7 +28,7 @@ mod browsers;
 mod config;
 mod follow;
 mod host;
-mod hub;
+pub(crate) mod hub;
 pub(crate) mod input;
 mod interfaces;
 pub(crate) mod keys;
@@ -69,6 +69,10 @@ pub struct WwServer {
     pub pointer_seen: Option<input::Seen>,
     /// The outputs as the events stream last told of them.
     pub outputs_seen: host::OutputsSeen,
+    /// The outputs went dark at least once since niri started.
+    pub light_switched: bool,
+    /// The light as the observers last heard of it.
+    pub light_seen: Option<ww_niri_api::Light>,
     /// Layouts to switch to, one per layout marker injected and not yet read.
     pub layout_switches: std::collections::VecDeque<u32>,
     /// The keys the connections claimed.
@@ -183,6 +187,8 @@ impl WwServer {
             layout_switches: std::collections::VecDeque::new(),
             pointer_seen: None,
             outputs_seen: host::OutputsSeen::default(),
+            light_switched: false,
+            light_seen: None,
             key_claims: keys::Claims::default(),
             overlay: overlay::Overlay::default(),
             overlay_timer: None,

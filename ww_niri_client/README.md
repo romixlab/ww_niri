@@ -44,6 +44,7 @@ motion.move_by(3, -1); // never waits
 `Tv::snapshot` is one immutable `Snapshot`, replaced on every change. `Tv::watch_snapshot` and `Config::on_change` tell of each new one; an egui app passes `ctx.request_repaint`. It holds:
 
 - windows and outputs, from the lists and the `events` stream;
+- `light`: whether the outputs are lit, switched with `tv.outputs().set_lit`; `None` with a TV older than wire w1.2;
 - browser slots with their observed state and their player's playback;
 - every Media Player Remote Interfacing Specification (MPRIS) player with its observed playback;
 - volume, mute and sink; the pointer position.

@@ -1,6 +1,6 @@
 [package]
 name = "ww_niri_api"
-version = "0.1.1"
+version = "0.1.2"
 description = "WireWeaver control API of ww_niri: windows, outputs, apps, browsers, media players and audio"
 authors = ["Roman Isaikin <roman@vhrd.tech>"]
 license = "MIT OR Apache-2.0"
@@ -9,7 +9,7 @@ repository = "https://github.com/romixlab/ww_niri"
 
 # Wire version of the API: link setup decides on its line
 [package.metadata.wire_weaver]
-wire = "w1.1"
+wire = "w1.2"
 
 # ww_keyed: named by the code `mounts!(ext)` generates in the API's users
 [package.metadata.cargo-machete]

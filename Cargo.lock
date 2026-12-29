@@ -5681,7 +5681,7 @@ dependencies = [
 
 [[package]]
 name = "ww_niri_api"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "wire_weaver_evolution",
  "ww_api",

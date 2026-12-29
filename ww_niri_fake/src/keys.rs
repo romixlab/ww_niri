@@ -60,6 +60,7 @@ const KEYSYMS: &[&str] = &[
     "XF86HomePage",
     "XF86Search",
     "XF86Reload",
+    "XF86PowerOff",
 ];
 
 /// Function keys go up to this one.

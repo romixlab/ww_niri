@@ -66,6 +66,7 @@ struct FakeHost {
     services: Option<Rc<Services>>,
     key_claims: super::keys::Claims,
     overlay: super::overlay::Overlay,
+    dark: bool,
     stop: bool,
 }
 
@@ -137,6 +138,18 @@ impl WwHost for FakeHost {
 
     fn outputs(&mut self) -> Vec<OutputOwned> {
         Vec::new()
+    }
+
+    fn light(&mut self) -> ww_niri_api::Light {
+        ww_niri_api::Light {
+            lit: !self.dark,
+            since_start: false,
+        }
+    }
+
+    fn set_lit(&mut self, lit: bool) {
+        self.dark = !lit;
+        self.services().hub.light_changed();
     }
 
     fn focus(&mut self, id: u64) -> bool {
@@ -453,6 +466,7 @@ fn bench_on(
             services: Some(services),
             key_claims: super::keys::Claims::default(),
             overlay: super::overlay::Overlay::default(),
+            dark: false,
             stop: false,
         };
         scheduler
@@ -3109,6 +3123,35 @@ fn overlay_show_only_is_one_filter_every_connection_observes() {
         let listed = desktop.overlay().list().call().await.unwrap();
         assert!(!listed[0].hidden);
         assert!((fake.calls.lock().unwrap().iter()).any(|c| c.starts_with("show only Some")));
+    });
+}
+
+#[test]
+fn the_light_of_the_outputs_is_switched_and_observed() {
+    use wire_weaver_client::observe::on_change;
+
+    let bench = bench(vec![window(1, "firefox")]);
+    let url = bench.url.clone();
+    bench.run(async |phone, _fake| {
+        let desktop = NiriClient::config(|c| c.websocket_url(url.clone()))
+            .connect()
+            .await
+            .unwrap();
+        let mut observed = desktop
+            .outputs()
+            .observe_light(on_change(Duration::ZERO))
+            .subscribe()
+            .await
+            .unwrap();
+        for lit in [false, true] {
+            phone.outputs().set_lit(lit).call().await.unwrap();
+            let heard = async { while observed.recv().await.unwrap().value.lit != lit {} };
+            tokio::time::timeout(Duration::from_secs(5), heard)
+                .await
+                .expect("the other connection observes the light");
+            let read = phone.outputs().read_light().read().await.unwrap();
+            assert_eq!(read.lit, lit);
+        }
     });
 }
 

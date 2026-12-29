@@ -7,8 +7,8 @@ use std::rc::Rc;
 use async_channel::Receiver;
 use calloop::LoopHandle;
 use ww_niri_api::{
-    InputErrorOwned, ItemId, ItemInfoOwned, ItemOwned, OutputOwned, OverlayError, PointerPosition,
-    ShowOnlyOwned, Transition, WindowOwned,
+    InputErrorOwned, ItemId, ItemInfoOwned, ItemOwned, Light, OutputOwned, OverlayError,
+    PointerPosition, ShowOnlyOwned, Transition, WindowOwned,
 };
 
 use super::input::{Key, Op, TextKeys};
@@ -17,6 +17,10 @@ pub trait WwHost: 'static {
     fn windows(&mut self) -> Vec<WindowOwned>;
     fn window(&mut self, id: u64) -> Option<WindowOwned>;
     fn outputs(&mut self) -> Vec<OutputOwned>;
+    /// Whether the outputs are lit.
+    fn light(&mut self) -> Light;
+    /// Lights the outputs or makes them dark.
+    fn set_lit(&mut self, lit: bool);
 
     /// Each returns false when there is no such window.
     fn focus(&mut self, id: u64) -> bool;
@@ -134,8 +138,9 @@ mod niri_state {
     use smithay::desktop::Window;
     use smithay::output::Output;
     use ww_niri_api::{
-        EventOwned, InputErrorOwned, ItemId, ItemInfoOwned, ItemOwned, OutputOwned, OverlayError,
-        PointerPosition, ShowOnlyOwned, Transition, WindowId, WindowOwned, WorkspaceId,
+        EventOwned, InputErrorOwned, ItemId, ItemInfoOwned, ItemOwned, Light, OutputOwned,
+        OverlayError, PointerPosition, ShowOnlyOwned, Transition, WindowId, WindowOwned,
+        WorkspaceId,
     };
 
     use super::{Key, Op, TextKeys, WwHost};
@@ -192,6 +197,16 @@ mod niri_state {
             seen.listed = listed;
             self.niri.ww.services().hub.emit(EventOwned::OutputsChanged);
         }
+
+        /// Tells the observers of `outputs.light` when it changed, whatever changed it: a client,
+        /// a bind, a key, the end of a suspend. Once per loop iteration.
+        pub fn ww_refresh_light(&mut self) {
+            let light = Some(self.light());
+            if self.niri.ww.light_seen != light {
+                self.niri.ww.light_seen = light;
+                self.niri.ww.services().hub.light_changed();
+            }
+        }
     }
 
     impl WwHost for State {
@@ -241,6 +256,21 @@ mod niri_state {
                 .collect();
             listed.sort_by(|a, b| a.name.cmp(&b.name));
             listed
+        }
+
+        fn light(&mut self) -> Light {
+            Light {
+                lit: self.niri.monitors_active,
+                since_start: !self.niri.ww.light_switched,
+            }
+        }
+
+        fn set_lit(&mut self, lit: bool) {
+            if lit {
+                self.niri.activate_monitors(&mut self.backend);
+            } else {
+                self.niri.deactivate_monitors(&mut self.backend);
+            }
         }
 
         fn focus(&mut self, id: u64) -> bool {

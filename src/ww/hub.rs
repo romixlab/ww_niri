@@ -20,6 +20,8 @@ pub enum Mark {
     Browser(u8),
     /// The overlay's `show_only` filter.
     ShowOnly,
+    /// Whether the outputs are lit.
+    Light,
 }
 
 #[derive(Default)]
@@ -76,6 +78,10 @@ impl Hub {
 
     pub fn show_only_changed(&self) {
         self.mark(Mark::ShowOnly);
+    }
+
+    pub fn light_changed(&self) {
+        self.mark(Mark::Light);
     }
 
     pub fn emit(&self, event: EventOwned) {

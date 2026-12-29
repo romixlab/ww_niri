@@ -36,6 +36,9 @@ fn every_method_answers() {
         let apps: Vec<_> = windows.iter().map(|w| w.app_id.as_deref()).collect();
         assert_eq!(apps, [Some("kitty"), Some("mpv")]);
         assert!(windows[0].focused);
+        client.outputs().set_lit(false).call().await.unwrap();
+        assert!(!client.outputs().read_light().read().await.unwrap().lit);
+        client.outputs().set_lit(true).call().await.unwrap();
         let outputs = client.outputs().list().call().await.unwrap();
         assert_eq!(
             (outputs[0].width.get(), outputs[0].height.get()),

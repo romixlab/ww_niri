@@ -30,7 +30,7 @@ Each API resource is its own module under `src/cmd/`, registering its subcommand
 |---|---|
 | `info` | niri version, ww_niri version, hostname |
 | `windows list\|show\|focus\|close\|set-fullscreen` | niri's windows |
-| `outputs list` | the TV's monitors |
+| `outputs list`, `outputs on`, `outputs off` | the TV's monitors; lights them all, or makes them dark until `on` or any key |
 | `launch -- ARGV..` | runs a command as the TV's user |
 | `slot INDEX start\|open\|stop\|show\|play\|pause\|play-pause\|next\|previous\|seek\|set-position` | a browser slot and its player |
 | `player list\|play\|pause\|play-pause\|stop\|next\|previous\|seek\|set-position` | any MPRIS player, by id |

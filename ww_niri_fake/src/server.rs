@@ -17,7 +17,7 @@ use ww_client_server::ResourceIndex;
 use ww_keyed::KeyEvent;
 use ww_niri_api::{
     BrowserErrorOwned, BrowserStateOwned, Button, Delta, InfoOwned, InputErrorOwned, ItemId,
-    ItemInfoOwned, ItemOwned, KeyClaimInfoOwned, KeyClaimOwned, LaunchErrorOwned, Launched,
+    ItemInfoOwned, ItemOwned, KeyClaimInfoOwned, KeyClaimOwned, LaunchErrorOwned, Launched, Light,
     MediaErrorOwned, Modifiers, OutputOwned, OverlayError, PlaybackStateOwned, PlayerInfoOwned,
     PlayerSourceOwned, Point, PointerPosition, Px, ShowOnlyOwned, SinkOwned, Transition,
     WindowError, WindowId, WindowOwned,
@@ -167,6 +167,7 @@ impl Server {
             }
             Mark::Pointer => self.mark_changed_input_pointer_position(),
             Mark::ShowOnly => self.mark_changed_overlay_show_only(),
+            Mark::Light => self.mark_changed_outputs_light(),
         }
     }
 
@@ -182,6 +183,7 @@ impl Server {
         }
         self.mark(Mark::Audio);
         self.mark(Mark::Pointer);
+        self.mark(Mark::Light);
     }
 
     /// Records the call, then answers the error a test asked for or runs `f` on the model.
@@ -361,6 +363,23 @@ impl Server {
     ) -> RpcResult<Vec<OutputOwned>> {
         self.begin("outputs.list", None, "()".to_owned());
         RpcResult::Ready(self.with(|m| m.outputs()))
+    }
+
+    async fn get_outputs_light(
+        &mut self,
+        _cx: &mut Context<'_, impl EventOut>,
+    ) -> GetResult<Light, CommonError<'_>> {
+        self.get("outputs.light", |m| m.light())
+    }
+
+    async fn outputs_set_lit(
+        &mut self,
+        _cx: &mut Context<'_, impl EventOut>,
+        lit: bool,
+    ) -> RpcResult<()> {
+        self.begin("outputs.set_lit", None, format!("({lit})"));
+        self.with(|m| m.set_lit(lit));
+        RpcResult::Ready(())
     }
 
     // ---- ww_niri_api::Apps at apps ----

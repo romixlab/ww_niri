@@ -913,6 +913,8 @@ impl State {
         self.refresh_ipc_outputs();
         #[cfg(feature = "ww")]
         self.ww_refresh_outputs(outputs_changed);
+        #[cfg(feature = "ww")]
+        self.ww_refresh_light();
         self.ipc_refresh_layout();
         self.ipc_refresh_keyboard_layout_index();
         self.ipc_refresh_touchpad();
@@ -3473,6 +3475,10 @@ impl Niri {
         }
 
         self.monitors_active = false;
+        #[cfg(feature = "ww")]
+        {
+            self.ww.light_switched = true;
+        }
         backend.set_monitors_active(false);
     }
 

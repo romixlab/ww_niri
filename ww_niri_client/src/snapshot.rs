@@ -3,7 +3,7 @@
 use std::time::{Duration, Instant};
 
 use ww_niri_api::{
-    BrowserStateOwned, InfoOwned, OutputOwned, PlaybackStateOwned, PlaybackStatus, PlayerId,
+    BrowserStateOwned, InfoOwned, Light, OutputOwned, PlaybackStateOwned, PlaybackStatus, PlayerId,
     PlayerInfoOwned, PointerPosition, SinkOwned, WindowId, WindowOwned,
 };
 
@@ -40,6 +40,9 @@ pub struct Snapshot {
     /// Every window, by id.
     pub windows: Vec<WindowOwned>,
     pub outputs: Vec<OutputOwned>,
+    /// Whether the outputs are lit; `None` until the TV first sends it, and always with a TV older
+    /// than wire w1.2.
+    pub light: Option<Light>,
     /// The browser slots, by index.
     pub slots: Vec<SlotState>,
     /// Every MPRIS player, by id: the slots' players and the others (mpv, Telegram).
