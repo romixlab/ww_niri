@@ -614,6 +614,7 @@ fn cover_blurs_detail_away() {
             text: String::new(),
             size: TextSize::Small,
         },
+        reading: None,
         backdrop: BackdropOwned {
             blur: 2,
             dim: 65,

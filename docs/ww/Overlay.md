@@ -89,8 +89,10 @@ ww_niri shows the default sink's volume on every change of its volume or mute, f
 Its place is the `volume-indicator` line of `ww.kdl`, each property optional:
 
 ```kdl
-volume-indicator anchor="top-right" dx=-40 dy=40 output="HDMI-A-1" label="Громкость" muted-label="Без звука"
+volume-indicator anchor="top-right" dx=-40 dy=40 output="HDMI-A-1" label="Громкость" muted-label="Без звука" range-lu=50
 ```
+
+`range-lu` (20 to 90) shows the volume in LU instead of percent, so that equal steps sound equal: 0 is silence, the range is the sink at 100 %, a boost goes above it. With 50 the sink at 50 % is `32 LU`. Give it the `volume_range_lu` of `pult_hub`, and the TV and the phone show the same number. The item's `percent`, as `list` answers it, stays the sink's.
 
 Without the line it is top right, 40 px in from both edges, on the focused output.
 

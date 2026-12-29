@@ -41,6 +41,8 @@ pub struct Look {
     pub priority: u8,
     pub at: At,
     pub content: ContentOwned,
+    /// What a meter says instead of its percent: ww_niri's own volume in LU.
+    pub reading: Option<volume::Reading>,
     pub backdrop: BackdropOwned,
     /// The fill's image, read when the item was put.
     pub image: Option<Rc<image::Image>>,
@@ -168,6 +170,7 @@ impl Overlay {
             priority: item.priority,
             at: item.place.at,
             content: item.content.clone(),
+            reading: None,
             backdrop: item.backdrop.clone(),
             image,
             until,
@@ -187,6 +190,13 @@ impl Overlay {
         self.images
             .keep(self.items.values().filter_map(|e| e.look.image.as_ref()));
         Ok(id)
+    }
+
+    /// Lets the meter `id` say `reading` until the next put of the item.
+    pub fn set_reading(&mut self, id: u64, reading: Option<volume::Reading>) {
+        if let Some(entry) = self.items.get_mut(&id) {
+            Rc::make_mut(&mut entry.look).reading = reading;
+        }
     }
 
     /// Draws only the items `filter` matches; `None`: all.
